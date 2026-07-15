@@ -1,0 +1,15 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 419 280" width="419" height="280">
+	<title>sumasoft-svg</title>
+	<style>
+		.s0 { fill: #4bc1e2 } 
+		.s1 { fill: #37a2c3 } 
+		.s2 { fill: #1f7e9b } 
+		.s3 { fill: #00647f } 
+		.s4 { fill: #004860 } 
+	</style>
+	<path id="Layer" class="s0" d="m69.8 209.4l69.8-69.8 69.8 69.8-69.8 69.8z"/>
+	<path id="Layer" class="s1" d="m0 139.6l69.8-69.8 69.8 69.8-69.8 69.8z"/>
+	<path id="Layer" class="s2" d="m139.6 139.6l69.8-69.8 69.8 69.8-69.8 69.8z"/>
+	<path id="Layer" class="s3" d="m209.4 69.8l69.8-69.8 69.8 69.8-69.8 69.8z"/>
+	<path id="Layer" class="s4" d="m279.2 139.6l69.8-69.8 69.8 69.8-69.8 69.8z"/>
+</svg>

@@ -1,0 +1,174 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Projects</h4>
+            </div>
+            <p-button label="Add Project" [raised]="true" icon="pi pi-plus" size="small"
+                (onClick)="openDialogAddNewStaff()" />
+        </div>
+
+        <div class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search projects..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <p-button label="Export" [raised]="true" icon="pi pi-download" severity="help" size="small"
+                [disabled]="!projectData || projectData.length === 0" (onClick)="exportExcel()" />
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="projectData" responsiveLayout="scroll" styleClass="compact-table" [scrollable]="true"
+                scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="50" [rowsPerPageOptions]="[50,100,150]"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['projectName', 'clientName', 'projectTypeName', 'projectStatus']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Client Name</th>
+                        <th>Project Type</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Billable</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-project>
+                    <tr>
+                        <td>{{ project.projectName }}</td>
+                        <td>{{ project.clientName }}</td>
+                        <td>{{ project.projectTypeName }}</td>
+                        <td>{{ project.startDate | date:'dd-MM-yyyy' }}</td>
+                        <td>{{ project.endDate | date:'dd-MM-yyyy' }}</td>
+                        <td>{{ project.projectStatus | eNumAsString:StatusEnum }}</td>
+                        <td>
+                            <p-checkbox [binary]="true" [ngModel]="project.isBillable === 1" [disabled]="true">
+                            </p-checkbox>
+                        </td>
+
+                        <td>
+                            <div class="flex justify-content-center">
+                                <p-button icon="pi pi-pencil" severity="contrast" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn small"
+                                    (onClick)="openDialogForEdit(project)" />
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="7">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">No projects found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isDisplayProjectForm" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '700px' }" [header]="dialogHeader" (onHide)="closeNewProjectDialog()">
+
+    <form [formGroup]="projectForm" autocomplete="off">
+        <div class="grid style-fluid-form-grid p-fluid">
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="projectName" class="font-semibold required">Project Name</label>
+                    <input class="form-field-input" type="text" id="projectName" formControlName="projectName"
+                        placeholder="Enter Project Name" />
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectValidationErrors('projectName')">
+                    Project Name is required.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label class="font-semibold required">Project Type</label>
+                    <p-select appendTo="body" [options]="projectTypeOptions" formControlName="projectType"
+                        optionLabel="name" optionValue="id"  [showClear]="true"
+                        size="small" placeholder="Select Project Type">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectValidationErrors('projectType')">
+                    Project Type is required.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label class="font-semibold required">Status</label>
+                    <p-select appendTo="body" [options]="statusOptions" formControlName="status" optionLabel="name"
+                        optionValue="value" placeholder="Select Status" size="small">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectValidationErrors('status')">
+                    Status is required.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label for="startDate" class="font-semibold required">Start Date</label>
+                     <p-datepicker appendTo="body" inputId="startDate"  formControlName="startDate" placeholder="Select Start Date"
+                        [showIcon]="true" iconDisplay="input" [maxDate]="maxStartDate" dateFormat="dd-mm-yy" class="w-full">
+                    </p-datepicker>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectValidationErrors('startDate')">
+                    Start Date is required.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label for="endDate" class="font-semibold">End Date</label>
+                     <p-datepicker appendTo="body" inputId="endDate"  formControlName="endDate" placeholder="Select End Date"
+                        [showIcon]="true" iconDisplay="input" [minDate]="projectForm.get('startDate')?.value"
+                        dateFormat="dd-mm-yy" class="w-full" size="small">
+                    </p-datepicker>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="isLeaveDate">
+                    End date should be greater than Start date.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="clientName" class="font-semibold required">Client Name</label>
+                    <input class="form-field-input" id="clientName" formControlName="clientName"
+                        placeholder="Enter Client Name" />
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectValidationErrors('clientName')">
+                    Client Name is required.
+                </span>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label class="font-semibold required">Billable</label>
+                    <p-checkbox [binary]="true" name="billable" formControlName="billable">
+                    </p-checkbox>
+                </div>
+            </div>
+        </div>
+    </form>
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info" [raised]="true" size="small" (onClick)="closeNewProjectDialog()">
+        </p-button>
+        <p-button severity="info" [raised]="true" size="small" [disabled]="projectForm.invalid"
+            label="{{ projectForm.value.taskCategoryId ? 'Update' : 'Save' }}" (onClick)="addUpdateProject()">
+        </p-button>
+    </div>
+</p-dialog>

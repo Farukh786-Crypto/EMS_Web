@@ -1,0 +1,47 @@
+<div class="workspace-view-container">
+    <div class="workspace-table-scroll-frame">
+        <p-table #dt [value]="leaves" responsiveLayout="scroll" styleClass="compact-table" [scrollable]="true"
+            scrollHeight="30rem">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Manager</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th style="text-align:center">Days</th>
+                    <th style="text-align:center">Status</th>
+                    <th style="text-align:center">Half Day</th>
+                </tr>
+            </ng-template> <ng-template pTemplate="body" let-leave>
+                <tr [ngClass]="{ 'half-day-row': leave.isHalfDay === 1 }">
+                    <td>{{ leave.employeeCode }}</td>
+                    <td class="font-medium">{{ leave.employeeName }}</td>
+                    <td>{{ leave.managerName }}</td>
+                    <td>{{ leave.leaveStartDate | date:'dd-MM-yyyy' }}</td>
+                    <td>{{ leave.leaveEndDate | date:'dd-MM-yyyy' }}</td>
+                    <td style="text-align:center">
+                        <p-tag [value]="leave.totalDays" severity="info"></p-tag>
+                    </td>
+                    <td style="text-align:center">
+                        <p-tag [value]="leave.status | eNumAsString:LeaveStatus"
+                            [severity]=" leave.status === 1 ? 'warn' : leave.status === 2 ? 'success' : 'danger' ">
+                        </p-tag>
+                    </td>
+                    <td style="text-align:center">
+                        <p-checkbox [binary]="true" [ngModel]="leave.isHalfDay === 1" [disabled]="true"> </p-checkbox>
+                    </td>
+                </tr>
+            </ng-template> <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="8">
+                        <div class="workspace-empty-state text-center p-5"> <i
+                                class="pi pi-inbox text-4xl text-500"></i>
+                            <p class="mt-2 text-600"> No leave records found </p>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>

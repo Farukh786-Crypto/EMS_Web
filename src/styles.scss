@@ -1,0 +1,759 @@
+@use "primeicons/primeicons.css";
+@use 'assets/style/table';
+@import "../node_modules/quill/dist/quill.core.css";
+@import "../node_modules/quill/dist/quill.bubble.css";
+/* You can add global styles to this file, and also import other style files */
+
+:root {
+  color-scheme: light !important;
+  --sidebar-bg: #0f2d4a;
+  --topbar-bg: var(--white);
+  --sidebar-width: 70px;
+  --panel-width: 260px;
+  --accent-color: #00bcd4;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --hover-bg: rgba(255, 255, 255, 0.08);
+  --topbar-height: 60px;
+
+  --color-office: #0984e3;
+  --bg-office: #e1f5fe;
+  --color-wfh: #6c5ce7;
+  --bg-wfh: #f3f0ff;
+  --color-leave: #e67e22;
+  --bg-leave: #fff5e6;
+  --color-weekend: #b2bec3;
+  --bg-weekend: #f1f2f6;
+  --color-missing: #d63031;
+  --bg-missing: #fff5f5;
+  --card-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --primary: #37a2c3;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --dark: #1f2937;
+  --light: #f3f4f6;
+  --white: #ffffff;
+  --gray: #6b7280;
+
+   /* Card */
+  --workspace-card-bg: var(--white);;
+}
+
+* {
+    forced-color-adjust: none;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  color-scheme: light !important;
+    background: #ffffff;
+    color: #1f2937;
+    forced-color-adjust: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+  overflow: hidden;
+}
+
+.p-component {
+    color-scheme: light !important;
+}
+// ==========================================================================
+// CENTRALIZED COMPONENT LAYOUT ARCHITECTURE (REUSABLE SYSTEM)
+// ==========================================================================
+$card-bg: #ffffff;
+$border-color: #e2e8f0;
+$text-main: #1e293b;
+$text-muted: #64748b;
+$cyan-accent: #00bcd4;
+$success-emerald: #10b981;
+
+// 1. Core Structural Wrapper Canvas
+.workspace-view-container {
+  padding: 10px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+// 2. Uniform Shared Card Deck Frame
+.workspace-elevated-card {
+  background: $card-bg;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(15, 45, 74, 0.03);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+// 3. Centralized View Headers Alignment Block
+.workspace-action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f1f5f9;
+
+  .title-block {
+    h4 {
+      margin: 0 0 4px 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: $text-main;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.85rem;
+      color: $text-muted;
+    }
+  }
+}
+
+// 4. Uniform Filter/Search Utility Panel Strip
+.workspace-utility-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  .global-search-wrapper {
+    position: relative;
+    width: 280px;
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: $text-muted;
+      font-size: 0.9rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: $text-main;
+      outline: none;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        border-color: $cyan-accent;
+      }
+    }
+  }
+
+  .filter-inline-dropdown-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .dropdown-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: $text-muted;
+    }
+
+    ::v-deep .p-dropdown {
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 2px 4px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+
+      &:not(.p-disabled):hover {
+        border-color: $cyan-accent;
+      }
+    }
+  }
+}
+
+// 5. Shared Grid Data Presentation Table Shell Engine
+.workspace-table-scroll-frame {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid $border-color;
+  overflow: hidden;
+
+  ::v-deep .p-datatable {
+    .p-datatable-thead>tr>th {
+      background: #f8fafc;
+      color: $text-muted;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 14px 18px;
+      border-bottom: 1px solid $border-color;
+    }
+
+    .p-datatable-tbody>tr {
+      background: #ffffff;
+      transition: background-color 0.12s ease;
+
+      &:hover {
+        background-color: #f8fafc;
+      }
+
+      >td {
+        padding: 14px 18px !important;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+        color: $text-main;
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
+// Reusable Inner Table Cell Typography Helpers
+.font-medium-data {
+  font-weight: 500;
+  color: $text-main;
+}
+
+.text-muted-data {
+  color: $text-muted;
+}
+
+.font-dark-emphasis {
+  font-weight: 600;
+  color: #0f2d4a;
+}
+
+// Reusable Action Row Clusters (Edit/Delete Buttons Combo)
+.row-action-cluster-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .action-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid $border-color;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    &.edit-trigger {
+      color: $text-muted;
+
+      &:hover {
+        background: #f1f5f9;
+        color: $cyan-accent;
+        border-color: $cyan-accent;
+      }
+    }
+
+    &.delete-trigger {
+      color: #ef4444;
+
+      &:hover {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fca5a5;
+      }
+    }
+  }
+}
+
+// Reusable Status Pills Capsules System
+.workspace-status-pill {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-block;
+
+  &.pill-primary {
+    background-color: #e0f2fe;
+    color: #0369a1;
+  }
+
+  &.pill-info {
+    background-color: #e0f7fa;
+    color: #00838f;
+  }
+
+  &.pill-success {
+    background-color: #d1fae5;
+    color: #065f46;
+  }
+}
+
+// Centralized Custom Readonly Grid Checkboxes Engine
+.workspace-custom-checkbox {
+  position: relative;
+  display: inline-flex;
+  cursor: not-allowed;
+
+  input {
+    opacity: 0;
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .checkbox-indicator-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid #cbd5e1;
+    background: #f1f5f9;
+    display: block;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+
+  input:checked~.checkbox-indicator-box {
+    background-color: $cyan-accent;
+    border-color: $cyan-accent;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.table-empty-placeholder {
+  text-align: center;
+  padding: 40px 0 !important;
+  color: $text-muted;
+
+  .empty-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+  }
+}
+
+// ==========================================================================
+// CENTRALIZED SYSTEM FORM DIALOG POPUPS (REUSABLE LAYER)
+// ==========================================================================
+::v-deep .workspace-custom-dialog {
+  .p-dialog-header {
+    background: #ffffff;
+    padding: 20px 24px 14px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  .p-dialog-content {
+    padding: 20px 24px;
+    background: #ffffff;
+  }
+}
+
+.dialog-form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .form-field-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-main;
+
+    &.field-required::after {
+      content: ' *';
+      color: #ef4444;
+    }
+  }
+
+  .form-field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    outline: none;
+    box-sizing: border-box;
+
+    &:focus {
+      border-color: $cyan-accent;
+    }
+  }
+
+  .field-validation-error {
+    font-size: 0.75rem !important;
+    color: #ef4444;
+    font-weight: 400;
+    margin-top: -5px;
+  }
+
+  ::v-deep .p-dropdown,
+  ::v-deep .p-calendar {
+    width: 100% !important;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    box-sizing: border-box;
+
+    input {
+      padding: 8px 12px;
+      border: none;
+      font-size: 0.88rem;
+      background: transparent;
+    }
+  }
+}
+
+.dialog-footer-action-deck {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+
+  .form-btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: background-color 0.12s ease;
+
+    &.btn-dimmed {
+      background: #f1f5f9;
+      color: #475569;
+
+      &:hover {
+        background: #e2e8f0;
+      }
+    }
+
+    &.btn-accent-submit {
+      background: $cyan-accent;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        background: #00acc1;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+
+/* Styling standardizes structural dialogue layers */
+.native-theme-dialog {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  width: 700px;
+  max-width: 90%;
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+}
+
+.native-theme-dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Normalizes styling across standard native fields */
+.status-select-native,
+input[type="date"].form-control {
+  width: 100%;
+  height: 38px;
+  padding: 6px 12px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #1e293b;
+  font-size: 0.88rem;
+}
+
+/* Custom Base Button Styling Rules */
+.native-btn {
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-secondary { background-color: #64748b; color: #ffffff; }
+.btn-secondary:hover { background-color: #475569; }
+
+.btn-success { background-color: #22c55e; color: #ffffff; }
+.btn-success:hover { background-color: #16a34a; }
+
+.btn-info { background-color: #0ea5e9; color: #ffffff; }
+.btn-info:hover { background-color: #0284c7; }
+
+.close-dialog-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #94a3b8;
+}
+.close-dialog-btn:hover { color: #475569; }
+
+/* Forces PrimeNG custom inline components to span full grid widths safely */
+.style-fluid-form-grid ::ng-deep p-select,
+.style-fluid-form-grid ::ng-deep p-datepicker {
+    display: block !important;
+    width: 100% !important;
+}
+
+.style-fluid-form-grid ::ng-deep .p-select,
+.style-fluid-form-grid ::ng-deep .p-datepicker-input-container,
+.style-fluid-form-grid ::ng-deep .p-datepicker input {
+    width: 100% !important;
+    display: flex !important;
+}
+
+/* Formats the month/year selection tracking panel header */
+.p-datepicker-header-navigation-wrapper {
+    display: flex !important;
+    width: 100% !important;
+    gap: 8px !important;
+    padding: 6px 8px !important;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    box-sizing: border-box;
+}
+
+.date-nav-select {
+    flex: 1 !important;
+    height: 32px !important;
+    padding: 2px 6px !important;
+    font-size: 0.85rem !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.custom-textarea {
+    width: 100% !important;
+    min-width: 100%;
+    max-width: 100%;
+    display: block;
+    padding: 0.75rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    resize: vertical; /* Allows the user to expand it vertically but not break horizontally */
+}
+
+.p-inputtext {
+    height: 35px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* All PrimeNG select labels */
+.p-select-label {
+    font-size: 0.85rem !important;
+}
+
+/* All PrimeNG select dropdown icons/buttons */
+.p-select-dropdown {
+    width: 2rem;
+}
+
+.no-border-dialog {
+    border: none !important;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--primary);
+  color: #FFFFFF;
+  padding: 8px 16px;
+  margin-bottom: 0;
+  min-height: 50px;
+
+  svg {
+    height: 24px !important;
+    width: auto;
+  }
+}
+
+.card-title h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: .25rem !important;
+    margin-bottom: .25rem !important;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border-bottom: 4px solid #ddd;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.stat-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    i {
+        font-size: 1.75rem;
+    }
+}
+
+/* Subtle Badge Colors (Bootstrap 5.3+ style) */
+.bg-office-subtle {
+    background-color: #e7f3ff;
+    color: #0d6efd;
+}
+
+.bg-wfh-subtle {
+    background-color: #f3e8ff;
+    color: #6f42c1;
+}
+
+.bg-leave-subtle {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.bg-danger-subtle {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    /* Space between the Year and the Close Button */
+}
+
+.reason-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+    max-width: 200px;
+}
+
+.workspace-card-header {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.workspace-stat-card {
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: var(--card-shadow);
+    height: 100%;
+    transition: transform 0.2s ease;
+}
+
+.workspace-stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-footer {
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 8px 0;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.text-light {
+    color: rgba(255, 255, 255, 0.8);
+}

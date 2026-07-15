@@ -1,0 +1,68 @@
+.compact-table {
+
+  .p-datatable-table {
+    background: #ffffff !important;
+  }
+
+  .p-datatable-thead > tr > th {
+    background: #f5f7fa !important;
+    color: #64748b !important;
+    border-bottom: 1px solid #e9eef5 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 0.65rem 0.5rem !important;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    height: 42px;
+    white-space: nowrap;
+  }
+
+  .p-sortable-column:hover {
+    background: #eef3f8 !important;
+  }
+
+  .p-sortable-column-icon {
+    color: #94a3b8 !important;
+  }
+
+  /* Default row */
+  .p-datatable-tbody > tr {
+    background: #ffffff !important;
+    color: #334155 !important;
+  }
+
+  /* Alternate row */
+  .p-datatable-tbody > tr:nth-child(even) {
+    background: #fcfcfd !important;
+  }
+
+  /* Hover */
+  .p-datatable-tbody > tr:hover {
+    background: #f8fafc !important;
+    transition: background 0.15s ease;
+  }
+
+  /* Cells inherit row color */
+  .p-datatable-tbody > tr > td {
+    background: inherit !important;
+    color: inherit !important;
+    padding: 0.25rem 0.5rem !important;
+    height: 35px;
+    font-size: 13px;
+    border-color: #eef2f7 !important;
+  }
+
+  .p-paginator {
+    background: #ffffff !important;
+    border: none;
+  }
+
+  .p-datatable {
+    border: 1px solid #edf1f5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+}

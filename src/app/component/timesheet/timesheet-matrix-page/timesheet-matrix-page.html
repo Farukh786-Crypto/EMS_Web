@@ -1,0 +1,104 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+
+        <!-- Header -->
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Employee Timesheet Report</h4>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+
+            <!-- Global Search -->
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search employee details..."
+                    [(ngModel)]="globalSearch" (ngModelChange)="dt.filterGlobal($event, 'contains')" />
+            </p-iconField>
+
+            <!-- Right Controls -->
+            <div class="flex align-items-center gap-2 flex-wrap">
+
+                <!-- Month -->
+                <p-select appendTo="body" [options]="months" [(ngModel)]="selectedMonth" optionLabel="name"
+                    optionValue="name" placeholder="Select Month" styleClass="style-dropdown-width" size="small">
+                </p-select>
+
+                <!-- Year -->
+                <p-select appendTo="body" [options]="years" [(ngModel)]="selectedYear" optionLabel="name"
+                    optionValue="value" placeholder="Select Year" styleClass="style-dropdown-width" size="small">
+                </p-select>
+
+                <!-- Search -->
+                <p-button label="Search" icon="pi pi-search" severity="info" size="small" [raised]="true"
+                    (onClick)="getTimesheetByMonth(selectedMonth, selectedYear)">
+                </p-button>
+
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="employees" responsiveLayout="scroll"
+                styleClass="compact-table p-datatable-striped p-datatable-gridlines" [scrollable]="true"
+                scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [globalFilterFields]="['employeeCode', 'employeeName']">
+
+                <!-- Header -->
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th rowspan="2" style="min-width: 120px;">Code</th>
+                        <th rowspan="2" style="min-width: 220px;">Name</th>
+
+                        <ng-container *ngFor="let day of weekDays">
+                            <th class="text-center" style="min-width: 55px;">
+                                {{ day.date }}
+                            </th>
+                        </ng-container>
+                    </tr>
+
+                    <tr>
+                        <ng-container *ngFor="let day of weekDays">
+                            <th class="text-center">
+                                {{ day.day }}
+                            </th>
+                        </ng-container>
+                    </tr>
+                </ng-template>
+
+                <!-- Body -->
+                <ng-template pTemplate="body" let-emp>
+                    <tr>
+                        <td>{{ emp.employeeCode }}</td>
+                        <td> {{ emp.employeeName }} </td>
+                        <td *ngFor="let day of weekDays" class="text-center">
+                            <p-badge [value]="day.day === 'S' ? '-' : emp.statusByDate[day.monthIndex]"
+                                [severity]="matrixSeverity(day.day, emp.statusByDate[day.monthIndex])" />
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <!-- Empty -->
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td [attr.colspan]="weekDays.length + 2">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+
+                                <p class="mt-2 text-600">
+                                    No employee timesheet records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+            </p-table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,104 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Assign Project To Managers</h4>
+            </div>
+            <p-button label="Assign Projects" [raised]="true" icon="pi pi-plus" severity="info" size="small"
+                (onClick)="openAssignProjectDialog()">
+            </p-button>
+        </div>
+        <div class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="allProjectsWithManagerData" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="50"
+                [rowsPerPageOptions]="[50,100,150]"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [showCurrentPageReport]="true" [globalFilterFields]="['projectName','managerName','clientName']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Project Manager</th>
+                        <th>Client Name</th>
+                        <th style="width: 100px; text-align: center;">Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-project>
+                    <tr>
+                        <td>{{ project.projectName }}</td>
+                        <td>{{ project.managerName }}</td>
+                        <td>{{ project.clientName }}</td>
+                        <td>
+                            <div class="flex justify-content-center">
+                                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn small"
+                                    (onClick)="confirmDeleteProjectManager(project.projectManagerId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">No records found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog header="Assign Multiple Project to Project Manager" [(visible)]="assignMultipleProjectToManager"
+    [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: '600px' }"
+    (onHide)="closeAssignMultipleProjectToManagerDialog()">
+
+    <form [formGroup]="assignMultipleProjectToManagersForm">
+        <div class="grid style-fluid-form-grid p-fluid">
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label for="projectId" class="font-semibold required"> Project Name </label>
+                    <p-multiSelect #assignMultipleProjectDialog appendTo="body" [options]="projectsOptions"
+                        optionLabel="projectName" optionValue="id" formControlName="projectId"
+                        placeholder="Select Project" display="chip" size="small">
+                    </p-multiSelect>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasValidationErrors('projectId')">
+                    Project Name is required
+                </span>
+            </div>
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label for="managerId" class="font-semibold required"> Manager </label>
+
+                    <p-select appendTo="body" [options]="managerNamesOptions" optionLabel="managerName" optionValue="id"
+                        formControlName="managerId" placeholder="Select Project Manager" size="small">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasValidationErrors('managerId')">
+                    Project Manager is required
+                </span>
+            </div>
+        </div>
+    </form>
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info" [raised]="true" size="small"
+            (onClick)="closeAssignMultipleProjectToManagerDialog()">
+        </p-button>
+        <p-button label="Submit" severity="info" [raised]="true" size="small"
+            [disabled]="assignMultipleProjectToManagersForm.invalid" (onClick)="addMultipleProjectToSingleManager()">
+        </p-button>
+    </div>
+</p-dialog>
+<p-toast></p-toast>

@@ -1,0 +1,103 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Task Categories</h4>
+                <p class="subtitle">Manage task categories and descriptions</p>
+            </div>
+            <p-button label="Add Category" icon="pi pi-plus" severity="info" [raised]="true" size="small"
+                (onClick)="addCategoryDialog()">
+            </p-button>
+        </div>
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left" class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search task category..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="taskCategories" dataKey="taskCategoryId" responsiveLayout="scroll"
+                styleClass="compact-table" [scrollable]="true" scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['categoryName','categoryDescription']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 120px;" class="text-center">
+                            Action
+                        </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-category>
+                    <tr>
+                        <td>{{ category.categoryName }}</td>
+                        <td>{{ category.categoryDescription }}</td>
+                        <td>
+                            <span class="workspace-status-pill"
+                                [ngClass]="category.isActive ? 'pill-success' : 'pill-danger'">
+                                {{ category.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn" (onClick)="editCategory(category)">
+                                </p-button>
+                                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteCategory(category.taskCategoryId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No task categories found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddCategoryWindow" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '550px' }" (onHide)="cancelCategoryDialog()"
+    header="{{ addCategoryForm.value.taskCategoryId ? 'Edit Task Category' : 'Add Task Category' }}">
+
+    <form [formGroup]="addCategoryForm" class="dialog-form-layout">
+        <div class="form-field-block">
+            <label>Category Name</label>
+            <input class="form-field-input" formControlName="categoryName" placeholder="Enter category name" />
+            <span class="error" style="position: relative;" *ngIf="formControls['categoryName'].touched &&
+                formControls['categoryName'].invalid">
+                <small class="p-error"> Category name is required </small>
+            </span>
+        </div>
+
+        <div class="form-field-block">
+            <label>Description</label>
+            <input class="form-field-input" formControlName="categoryDescription" placeholder="Enter description" />
+            <span class="error" style="position: relative;" *ngIf="formControls['categoryDescription'].touched &&
+                formControls['categoryDescription'].invalid">
+                <small class="p-error"> Description is required </small>
+            </span>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info" [raised]="true" size="small" (onClick)="cancelCategoryDialog()">
+        </p-button>
+        <p-button severity="info" [raised]="true" size="small" [disabled]="addCategoryForm.invalid"
+            label="{{ addCategoryForm.value.taskCategoryId ? 'Update' : 'Save' }}" (onClick)="addUpdateCategory()">
+        </p-button>
+    </div>
+</p-dialog>

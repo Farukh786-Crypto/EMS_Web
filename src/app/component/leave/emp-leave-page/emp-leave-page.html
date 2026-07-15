@@ -1,0 +1,155 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Employee Leaves</h4>
+            </div>
+            <p-button label="Export" icon="pi pi-download" severity="help" size="small" [raised]="true"
+                (onClick)="exportExcel()" *ngIf="!isManager" [disabled]="employeeLeaves.length === 0">
+            </p-button>
+        </div>
+
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-12rem" placeholder="Search"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-datepicker appendTo="body" [(ngModel)]="startDate" placeholder="Start Date" [showIcon]="true"
+                    iconDisplay="input" dateFormat="dd-mm-yy" styleClass="style-dropdown-width w-9rem date-small">
+                </p-datepicker>
+
+                <p-datepicker appendTo="body" [(ngModel)]="endDate" placeholder="End Date" [showIcon]="true"
+                    iconDisplay="input" dateFormat="dd-mm-yy" styleClass="style-dropdown-width w-9rem date-small">
+                </p-datepicker>
+
+                <p-select appendTo="body" [options]="employeeOptions" [(ngModel)]="managerId" optionLabel="name"
+                    optionValue="id" placeholder="Select Employee" [showClear]="true" [filter]="true" filterBy="name"
+                    styleClass="style-dropdown-width" (onChange)="selectedManager($event)">
+                </p-select>
+
+                <p-button label="Search" icon="pi pi-search" severity="info" size="small" [raised]="true"
+                    (onClick)="searchEmployeeLeavesByDate()">
+                </p-button>
+
+                <p-button label="Reset" icon="pi pi-refresh" severity="contrast" size="small" [raised]="true"
+                    (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="employeeLeaves" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [rows]="100"
+                [globalFilterFields]="['employeeCode','employeeName','managerName','leaveStartDate','leaveEndDate','totalDays','applyDate','leaveTypeName','leaveReason']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="text-align: center;">
+                            {{ isManager ? 'Action' : 'Status' }}
+                        </th>
+                        <th>EmpCode</th>
+                        <th>Name</th>
+                        <th>Manager Name</th>
+                        <th>Apply Date</th>
+                        <th>From Date</th>
+                        <th>To Date</th>
+                        <th>Total Days</th>
+                        <th>Working Days</th>
+                        <th>Leave Type</th>
+                        <th>Reason</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-employeeLeave>
+                    <tr>
+                        <td>
+                            <div class="flex align-items-center gap-2 justify-content-center">
+                                <ng-container *ngIf="!canApproveOrReject(employeeLeave)">
+                                    <p-badge value="{{ employeeLeave.status | eNumAsString: LeaveStatus }}"
+                                        [severity]="getBadgeSeverity(employeeLeave.status)" />
+                                </ng-container>
+                                <ng-container *ngIf="canApproveOrReject(employeeLeave)">
+                                    <p-button icon="pi pi-check" severity="success" [text]="true" [rounded]="true"
+                                        styleClass="table-action-btn delete-btn small" pTooltip="Approve"
+                                        (onClick)="approvedEmployeeLeave(employeeLeave, false)">
+                                    </p-button>
+                                    <p-button icon="pi pi-times" severity="danger" [text]="true" [rounded]="true"
+                                        styleClass="table-action-btn delete-btn small" pTooltip="Reject"
+                                        (onClick)="openRejectModal(employeeLeave)">
+                                    </p-button>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>{{ employeeLeave.employeeCode }}</td>
+                        <td>{{ employeeLeave.employeeName }}</td>
+                        <td>{{ employeeLeave.managerName }}</td>
+                        <td> {{ employeeLeave.applyDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ employeeLeave.leaveStartDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ employeeLeave.leaveEndDate | date:'dd-MM-yyyy' }} </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.totalDays }}" severity="success" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.workingDays }}" severity="info" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.leaveTypeName }}"
+                                [severity]="getLeaveTypeBadgeClass(employeeLeave)" />
+                        </td>
+                        <td>
+                            <span class="reason-text" (mouseenter)="reasonPopover.show($event)"
+                                (mouseleave)="reasonPopover.hide()" [innerHTML]="employeeLeave.leaveReason">
+                            </span>
+                            <p-popover #reasonPopover>
+                                <div
+                                    style="max-width: 350px; white-space: normal; word-break: break-word;font-size: 14px;
+                                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+                                    <span [innerHTML]="employeeLeave.leaveReason"></span>
+                                </div>
+                            </p-popover>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="11">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No employee leave records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog header="Reject Reason" [(visible)]="isRejectModalVisible" [modal]="true" [style]="{ width: '450px' }"
+    [breakpoints]="{ '960px': '85vw' }" styleClass="p-fluid" [resizable]="false" [draggable]="false">
+
+    <form [formGroup]="rejectReasonForm" autocomplete="off">
+        <div class="p-fluid">
+            <div col="12">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <textarea id="rejectionReason" pInputTextarea rows="5" placeholder="Enter reject reason..."
+                        [(ngModel)]="employeeLeave.rejectionReason" class="form-field-input"
+                        formControlName="rejectionReason">
+                    </textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="closeRejectModal()">
+        </p-button>
+        <p-button label="Reject" icon="pi pi-times" severity="danger" (onClick)="submitReject(employeeLeave)">
+        </p-button>
+    </div>
+</p-dialog>

@@ -1,0 +1,88 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Designation</h4>
+                <p class="subtitle">Manage designation</p>
+            </div>
+            <p-button label="Add Designation" [raised]="true" icon="pi pi-plus" severity="info"
+                (click)="addDesignationDialog()" size="small" />
+        </div>
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left" class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search designation..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="designations" styleClass="compact-table" [rows]="50" [scrollable]="true"
+                scrollDirection="horizontal" scrollHeight="calc(100vh - 280px)"
+                responsiveLayout="scroll" [globalFilterFields]="['name']" dataKey="designationId">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th> Designation Name </th>
+                        <th width="10%"> Active </th>
+                        <th>Updated By User</th>
+                        <th>Updated On</th>
+                        <th width="8%"> Action </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-designation>
+                    <tr>
+                        <td> {{ designation.name }} </td>
+                        <td>
+                            <label class="workspace-custom-checkbox">
+                                <input type="checkbox" [checked]="designation.isActive === 1" disabled />
+                                <span class="checkbox-indicator-box"></span>
+                            </label>
+                        </td>
+                        <td>{{designation.updatedByUser}}</td>
+                        <td>{{designation.updatedOn | date:'dd/MM/yyyy hh:mm a'}}</td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn" (onClick)="editDesignation(designation)">
+                                </p-button>
+                                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteDesignation(designation.designationId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="3" class="text-center"> No records found </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddDesignationWindow" [modal]="true" [draggable]="false" [resizable]="false" [closable]="true"
+    [style]="{ width: '450px' }"
+    header="{{ addDesignationForm.value.designationId ? 'Edit Designation' : 'Add Designation' }}">
+
+    <form [formGroup]="addDesignationForm" class="dialog-form-layout">
+        <div class="form-field-block">
+            <label> Designation Name </label>
+            <input class="form-field-input" placeholder="Enter designation name" id="designationName"
+                formControlName="designationName" />
+
+            <span style="position: relative;" class="error"
+                *ngIf="formControls['designationName'].touched && formControls['designationName'].invalid">
+                <small class="p-error"> Designation Name is required </small>
+            </span>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" [raised]="true" severity="info" (click)="cancelDesignationDialog()" size="small" />
+        <p-button label="{{ addDesignationForm.value.departmentId ? 'Update' : 'Save' }}" [raised]="true" severity="info"
+            [disabled]="addDesignationForm.invalid" (click)="addDesignation()" size="small" />
+    </div>
+</p-dialog>

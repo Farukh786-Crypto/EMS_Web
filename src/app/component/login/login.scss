@@ -1,0 +1,245 @@
+/* Force break past any global body margins or padding definitions */
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* Guaranteed zero window scrollbars */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.p-password {
+    width: 100% !important;
+    display: block !important;
+  }
+
+.login-container-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eef5f8 0%, #dce9f0 100%);
+  padding: 24px;
+  box-sizing: border-box;
+
+  /* Perfect Split Layout Center Box */
+  .split-login-card {
+    display: flex;
+    width: 1000px;
+    height: 560px;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 48px rgba(15, 76, 97, 0.08);
+
+    /* ================= BRANDING PANEL (LEFT) ================= */
+    .brand-identity-side {
+      flex: 1;
+      background: linear-gradient(135deg, #1a7494 0%, #0f4c61 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      overflow: hidden;
+
+      .abstract-shape {
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+        top: -70px;
+        left: -70px;
+      }
+
+      .brand-content-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        color: #ffffff;
+        z-index: 2;
+
+        .app-logo-container {
+          width: 90px;
+          height: 90px;
+          background: #fff;
+          backdrop-filter: blur(8px);
+          border-radius: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 24px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+
+          .brand-icon-glyph {
+            font-size: 2rem !important;
+            color: #ffffff;
+          }
+        }
+
+        h1 {
+          font-size: 2.25rem;
+          font-weight: 700;
+          margin: 0 0 12px 0;
+          letter-spacing: -0.5px;
+        }
+
+        p {
+          font-size: 0.95rem;
+          color: rgba(255, 255, 255, 0.8);
+          max-width: 290px;
+          line-height: 1.6;
+        }
+      }
+    }
+
+    /* ================= INTERACTION FORM PANEL (RIGHT) ================= */
+    .interactive-form-side {
+      flex: 1.1;
+      padding: 60px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
+
+      .form-header-block {
+        margin-bottom: 36px;
+        
+        h2 {
+          font-size: 2.2rem;
+          font-weight: 700;
+          color: #1e293b;
+          margin: 0 0 8px 0;
+          letter-spacing: -0.5px;
+        }
+
+        p {
+          font-size: 0.95rem;
+          color: #64748b;
+          margin: 0;
+        }
+      }
+
+      .form-field-wrapper {
+        margin-bottom: 24px;
+        position: relative;
+
+        .form-field-icon {
+          position: absolute;
+          left: 16px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #64748b;
+          z-index: 10;
+          font-size: 1.1rem;
+        }
+      }
+
+      .form-action-utilities {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+
+        .remember-me-checkbox-group {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .checkbox-utility-label {
+            font-size: 0.9rem;
+            color: #334155;
+            cursor: pointer;
+            user-select: none;
+          }
+        }
+
+        .forgot-password-anchor {
+          font-size: 0.9rem;
+          color: #1a7494;
+          text-decoration: none;
+          font-weight: 500;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Global deep skin changes for internal PrimeNG elements */
+::ng-deep {
+  .prime-custom-input {
+    width: 100% !important;
+    padding: 16px 16px 16px 48px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+    color: #1e293b !important;
+    background: #f8fafc !important;
+    transition: all 0.2s ease-in-out !important;
+
+    &:focus {
+      background: #ffffff !important;
+      border-color: #1a7494 !important;
+      box-shadow: 0 0 0 4px rgba(26, 116, 148, 0.12) !important;
+    }
+  }
+
+  .p-password-input {
+    padding-left: 48px !important;
+  }
+
+  .core-submit-btn {
+    width: 100% !important;
+    padding: 16px !important;
+    background: #1a7494 !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: white !important;
+    box-shadow: 0 4px 14px rgba(26, 116, 148, 0.25) !important;
+    transition: all 0.2s ease !important;
+
+    &:hover {
+      background: #125770 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(26, 116, 148, 0.35) !important;
+    }
+  }
+}
+
+/* Clean mobile layout conversion without breaking main viewport flow */
+@media (max-width: 900px) {
+  :host {
+    overflow-y: auto; 
+  }
+  .login-container-wrapper {
+    height: auto;
+    min-height: 100%;
+    
+    .split-login-card {
+      flex-direction: column;
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+
+      .brand-identity-side {
+        padding: 40px 24px;
+      }
+      .interactive-form-side {
+        padding: 40px 24px;
+      }
+    }
+  }
+}

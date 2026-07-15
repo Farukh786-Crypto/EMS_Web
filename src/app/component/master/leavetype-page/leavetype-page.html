@@ -1,0 +1,112 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Leave Types</h4>
+                <p class="subtitle"> Manage employee leave types</p>
+            </div>
+            <p-button label="Add Leave Type" [raised]="true"
+                icon="pi pi-plus" severity="info"
+                (onClick)="addLeaveTypeDialog()" size="small">
+            </p-button>
+        </div>
+
+        <div class="workspace-utility-control-bar">
+            <p-iconField
+                iconPosition="left"
+                class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input"
+                    placeholder="Search leave type..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="leaveTypes"
+                responsiveLayout="scroll" styleClass="compact-table"
+                dataKey="leaveTypeId" [scrollable]="true"
+                scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['leaveTypeName']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th> Leave Type Name </th>
+                        <th style="width: 120px;"> Status </th>
+                        <th style="width: 120px;" class="text-center">Action </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-leaveType>
+                    <tr>
+                        <td> {{ leaveType.leaveTypeName }} </td>
+                        <td>
+                            <span class="workspace-status-pill"
+                                [ngClass]="leaveType.isActive ? 'pill-success' : 'pill-danger'">
+                                {{ leaveType.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn"
+                                    (onClick)="editLeaveType(leaveType)">
+                                </p-button>
+                                <p-button icon="pi pi-trash" severity="danger"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteLeaveType(leaveType.leaveTypeId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="3">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No leave types found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddLeaveTypeWindow" [modal]="true"
+    [draggable]="false" [resizable]="false"
+    [closable]="true" [style]="{ width: '450px' }"
+    header="{{ addLeaveTypeForm.value.leaveTypeId ? 'Edit Leave Type' : 'Add Leave Type' }}"
+    (onHide)="cancelLeaveTypeDialog()">
+    <form [formGroup]="addLeaveTypeForm" class="dialog-form-layout">
+        <div class="form-field-block">
+            <label> Leave Type Name </label>
+            <input class="form-field-input"
+                placeholder="Enter leave type name"
+                id="leaveTypeName" formControlName="leaveTypeName" />
+            <span style="position: relative;"
+                class="error" *ngIf="formControls['leaveTypeName'].touched &&
+                formControls['leaveTypeName'].invalid">
+                <small class="p-error">
+                    Leave type name is required
+                </small>
+            </span>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" [raised]="true"
+            severity="info" (onClick)="cancelLeaveTypeDialog()"
+            size="small">
+        </p-button>
+        <p-button [raised]="true" severity="info"
+            label="{{ addLeaveTypeForm.value.leaveTypeId ? 'Update' : 'Save' }}"
+            [disabled]="addLeaveTypeForm.invalid" size="small"
+            (onClick)="addLeaveType()">
+        </p-button>
+    </div>
+</p-dialog>

@@ -1,0 +1,63 @@
+<div class="card" style="background-color: aliceblue;">
+    <div class="card-title">
+        <h2>{{ selectedDate | date:'MMMM yyyy' }}</h2>
+        <div class="header-actions">
+            <p-button label="<< Prev" variant="text" severity="contrast" 
+             (click)="changeMonth(-1)"
+             [disabled]="!(selectedMonth > dashboardService.minAllowedMonth)"/>
+
+             <p-button label="Next >>" variant="text" severity="contrast" 
+             (click)="changeMonth(1)"
+             [disabled]="!(selectedMonth < dashboardService.maxAllowedMonth)"/>
+             
+            <span class="close-icon" title="Close" (click)="closeDialog()">
+                &#10005; <!-- This is a generic 'X' entity -->
+            </span>
+        </div>
+    </div>
+
+    <div class="summary-row m-2">
+        <div class="stat-card card-office">
+            <h3>{{summary.office}}</h3>
+            <p>OFFICE</p>
+        </div>
+        <div class="stat-card card-wfh">
+            <h3>{{summary.wfh}}</h3>
+            <p>WFH</p>
+        </div>
+        <div class="stat-card card-leave">
+            <h3>{{summary.leave}}</h3>
+            <p>LEAVE</p>
+        </div>
+        <div class="stat-card card-weekend">
+            <h3>{{summary.weekend}}</h3>
+            <p>WEEKEND</p>
+        </div>
+        <div class="stat-card card-missing">
+            <h3>{{summary.missing}}</h3>
+            <p>MISSING</p>
+        </div>
+    </div>
+
+    <div class="calendar-card">
+        <div class="calendar-grid">
+            <div class="weekday-label">Mon</div>
+            <div class="weekday-label">Tue</div>
+            <div class="weekday-label">Wed</div>
+            <div class="weekday-label">Thu</div>
+            <div class="weekday-label">Fri</div>
+            <div class="weekday-label">Sat</div>
+            <div class="weekday-label">Sun</div>
+
+            <div *ngFor="let day of dashboardService.daysInMonth" class="day"
+                [ngClass]="dashboardService.getStatusClass(day.status)">
+
+                <!-- <div *ngIf="day.status !== 'empty'"> -->
+                <span *ngIf="day.status !== 'empty'" class="date-num">{{ day.date }}</span>
+                <span *ngIf="day.status !== 'empty'" class="status-label">{{ day.status }}</span>
+                <!-- </div> -->
+
+            </div>
+        </div>
+    </div>
+</div>

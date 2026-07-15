@@ -1,0 +1,159 @@
+<div>
+    <!-- KPI CARDS -->
+    <div class="grid mb-4">
+        <div class="card col-12 md:col-6 xl:col-3">
+            <div class="workspace-stat-card workspace-stat-card-tot-emp">
+                <div class="flex justify-content-between">
+                    <div>
+                        <div class="stat-label">TOTAL EMPLOYEES</div>
+                        <div class="stat-value">
+                            {{ totalEmp }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-primary-100 text-primary">
+                        <i class="pi pi-users"></i>
+                    </div>
+                </div>
+
+                <small class="stat-footer text-light">
+                    All Locations
+                </small>
+            </div>
+        </div>
+
+        <div class="card col-12 md:col-6 xl:col-3">
+            <div class="workspace-stat-card workspace-stat-card-in-office">
+                <div class="flex justify-content-between">
+                    <div>
+                        <div class="stat-label">CURRENTLY IN OFFICE</div>
+                        <div class="stat-value">
+                            {{ presentEmp }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-green-100 text-green-500">
+                        <i class="pi pi-building"></i>
+                    </div>
+                </div>
+<div>
+                <div class="progress-labels">
+                    <span>Attendance Rate</span>
+                    <span>{{ attendancePercent }}%</span>
+                </div>
+               <p-progressBar class="progress" [value]="attendancePercent" [showValue]="false"
+               [pt]="{ root: 'h-1.5! rounded-full!', value: 'bg-orange-600! rounded-full!' }">
+                </p-progressBar>
+            </div>
+                
+            </div>
+        </div>
+
+        <div class="card col-12 md:col-6 xl:col-3">
+            <div class="workspace-stat-card cursor-pointer workspace-stat-card-leave" (click)="openEmployeeLeaveDialog()">
+
+                <div class="flex justify-content-between">
+                    <div>
+                        <div class="stat-label">TODAY'S LEAVE</div>
+                        <div class="stat-value">
+                            {{ leaveCount }}
+                        </div>
+                    </div>
+                    <div class="stat-icon bg-orange-100 text-orange-500">
+                        <i class="pi pi-calendar"></i>
+                    </div>
+                </div>
+
+                <small class="stat-footer text-light">
+                    {{ pendingLeaveCount }} Pending Approval
+                </small>
+            </div>
+        </div>
+
+        <div class="card col-12 md:col-6 xl:col-3">
+            <div class="workspace-stat-card cursor-pointer workspace-stat-card-wfh" (click)="openEmployeeWFHDialog()">
+                <div class="flex justify-content-between">
+                    <div>
+                        <div class="stat-label">WORK FROM HOME</div>
+                        <div class="stat-value">
+                            {{ wfhCount }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-cyan-100 text-cyan-500">
+                        <i class="pi pi-home"></i>
+                    </div>
+                </div>
+
+                <small class="stat-footer text-alert">
+                    {{ missingRecords }} Missing records detected
+                </small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BENCH & TRAINING -->
+    <div class="grid mb-4" *ngIf="isManagementOrHr">
+
+        <div class="col-12 lg:col-3">
+            <div class="workspace-elevated-card">
+                <div class="workspace-card-header"> Project Bench & Training </div>
+                <p-chart type="bar" [data]="projectBenchAndTrainingGraph" [options]="projectBenchAndTrainingOptions"
+                    height="250px">
+                </p-chart>
+            </div>
+        </div>
+
+        <div class="col-12 lg:col-6">
+            <div class="workspace-elevated-card">
+                <div class="workspace-card-header"> Manager Bench & Training </div>
+
+                <p-chart type="bar" [data]="managerBenchAndTrainingGraph" [options]="managerBenchAndTrainingOptions"
+                    height="250px">
+                </p-chart>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EMPLOYEE DISTRIBUTION -->
+    <div class="grid" *ngIf="isManagementOrHr">
+        <div class="col-12 lg:col-6">
+            <div class="workspace-elevated-card">
+                <div class="workspace-card-header"> Department-wise Employee Count </div>
+                <div class="chart-container">
+                    <p-chart type="doughnut" [data]="departmentWiseEmployeeCount" [options]="departmentWiseOptions">
+                    </p-chart>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 lg:col-6">
+            <div class="workspace-elevated-card">
+                <div class="workspace-card-header"> Manager-wise Employee Count </div>
+
+                <div class="chart-container">
+                    <p-chart type="doughnut" [data]="managerwiseEmployeeCount" [options]="managerwiseOptions">
+                    </p-chart>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<p-dialog [(visible)]="isShowLeavePopup" [modal]="true" [closable]="true" [resizable]="false" [draggable]="false"
+    [breakpoints]="{ '960px': '95vw' }" [style]="{ width: '75vw' }" header="Employees On Leave Today">
+    <app-today-leave-page *ngIf="isShowLeavePopup"
+    (valueChange)="onShowLeaveValueChanged($event)">
+    </app-today-leave-page>
+</p-dialog>
+
+<p-dialog [(visible)]="isShowWFHPopup" [modal]="true" [closable]="true" [resizable]="false" [draggable]="false"
+    [breakpoints]="{ '960px': '95vw' }" [style]="{ width: '75vw' }" header="Employees On WFH Today">
+    <app-today-wfh-page *ngIf="isShowWFHPopup"
+    valueChange)="onShowWFHValueChanged($event)">
+    </app-today-wfh-page>
+
+</p-dialog>

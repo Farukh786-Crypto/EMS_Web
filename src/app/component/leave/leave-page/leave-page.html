@@ -1,0 +1,176 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">My Leaves</h4>
+            </div>
+            <div class="flex align-items-center gap-2">
+                <p-button label="Apply Leave" icon="pi pi-plus" severity="success" size="small" [raised]="true"
+                    (onClick)="addEmployeeLeaveDialog()">
+                </p-button>
+            </div>
+        </div>
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search leave details..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-select [options]="years" [(ngModel)]="selectedYear" optionLabel="name" placeholder="Select Year"
+                    styleClass="style-dropdown-width" (onChange)="getEmployeeByYear($event)" size="small">
+                </p-select>
+            </div>
+        </div>
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="employeeLeaves" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [showCurrentPageReport]="true"
+                [globalFilterFields]="['managerName','leaveStartDate','leaveEndDate','leaveReason','totalDays','applyDate','leaveTypeName']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 120px; text-align: center;"> Status </th>
+                        <th>Manager</th>
+                        <th>Apply Date</th>
+                        <th>From Date</th>
+                        <th>To Date</th>
+                        <th>Total Days</th>
+                        <th>Working Days</th>
+                        <th>Leave Type</th>
+                        <th>Reason</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-employeeLeave>
+                    <tr>
+                        <td>
+                            <div class="flex justify-content-center">
+                                <p-badge value="{{ employeeLeave.status | eNumAsString: LeaveStatus }}"
+                                        [severity]="getStatusBadgeClass(employeeLeave)" />
+                            </div>
+                        </td>
+                        <td>{{ employeeLeave.managerName }}</td>
+                        <td> {{ employeeLeave.applyDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ employeeLeave.leaveStartDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ employeeLeave.leaveEndDate | date:'dd-MM-yyyy' }} </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.totalDays }}" severity="info" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.workingDays }}" severity="warn" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ employeeLeave.leaveTypeName }}"
+                                        [severity]="getBadgeSeverity(employeeLeave.leaveTypeId)" />
+                        </td>
+                        <td style="word-wrap: break-word; white-space: normal; overflow-wrap: break-word;">
+                            <div [innerHTML]="employeeLeave.leaveReason"></div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="9">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No leave records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Employee Leave Dialog -->
+<p-dialog header="Apply Leave" [(visible)]="isAddEmployeeLeaveWindow" [modal]="true" 
+    [resizable]="true" [breakpoints]="{ '960px': '90vw' }" [style]="{ width: '50vw' }" styleClass="p-fluid">
+
+    <form [formGroup]="addEmployeeLeaveForm">
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="leaveTypeId" class="required"> Leave Type </label>
+                    <p-select appendTo="body" [options]="leaveTypeOptions" formControlName="leaveTypeId"
+                        optionLabel="name" optionValue="id" placeholder="Select Leave Type" [showClear]="true"
+                        class="w-full">
+                    </p-select>
+                    <small class="p-error" *ngIf="hasProjectValidationErrors('leaveTypeId')">
+                        Leave Type is required.
+                    </small>
+                </div>
+            </div>
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="cc"> Email CC </label>
+                    <p-multiSelect appendTo="body" [options]="employeeOptions" formControlName="cc" optionValue="name"
+                        optionLabel="name" placeholder="Select Employees" display="chip" [showClear]="true"
+                        class="w-full">
+                    </p-multiSelect>
+                </div>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="col-12">
+                <div class="field-checkbox flex align-items-center gap-2">
+                    <p-checkbox id="isHalfDay" formControlName="isHalfDay" [binary]="true"
+                        (onChange)="onHalfDayChange()">
+                    </p-checkbox>
+                    <label for="isHalfDay" class="m-0"> Apply for half day leave </label>
+                </div>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="leaveStartDate" class="required">
+                        {{
+                        !addEmployeeLeaveForm.controls['isHalfDay'].value
+                        ? 'Start Date'
+                        : 'Date'
+                        }}
+                    </label>
+                    <p-datepicker appendTo="body" formControlName="leaveStartDate" placeholder="Select Date"
+                        [showIcon]="true" iconDisplay="input" [minDate]="minLeaveDate" [maxDate]="maxStartDate"
+                        dateFormat="dd-mm-yy" class="w-full" (onSelect)="onLeaveStartDateSelect($event)">
+                    </p-datepicker>
+                    <small class="p-error" *ngIf="hasProjectValidationErrors('leaveStartDate')">
+                        Date is required.
+                    </small>
+                </div>
+            </div>
+            <div class="col-12 md:col-6" *ngIf="!addEmployeeLeaveForm.controls['isHalfDay'].value">
+                <div class="field">
+                    <label for="leaveEndDate" class="required"> End Date </label>
+                    <p-datepicker appendTo="body" formControlName="leaveEndDate" placeholder="Select End Date"
+                        [showIcon]="true" iconDisplay="input" [minDate]="minLeaveEndDate" [maxDate]="maxLeaveDate"
+                        dateFormat="dd-mm-yy" class="w-full">
+                    </p-datepicker>
+                    <small class="p-error" *ngIf="hasProjectValidationErrors('leaveEndDate')">
+                        End Date is required.
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="col-12">
+                <div class="field">
+                    <label for="leaveReason" class="required"> Leave Reason </label>
+                    <p-editor id="leaveReason" formControlName="leaveReason" [style]="{ height: '150px' }">
+                    </p-editor>
+                    <small class="p-error" *ngIf="hasProjectValidationErrors('leaveReason')">
+                        Leave Reason is required.
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="cancelEmployeeLeaveDialog()">
+            </p-button>
+            <p-button label="Save" icon="pi pi-check" severity="success" (onClick)="addEmployeeLeave()">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>

@@ -1,0 +1,44 @@
+.contribution-page-container {
+    height: calc(100vh - 90px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.25rem;
+}
+
+.contribution-grid {
+    align-items: stretch;
+}
+
+.contribution-month-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.contribution-table-wrapper {
+    // flex: 1;
+    overflow: auto;
+}
+
+.contribution-table {
+    min-width: 100%;
+}
+
+.contribution-table .p-datatable-wrapper {
+    overflow: auto;
+}
+
+@media screen and (max-width: 768px) {
+    .contribution-month-card {
+        max-height: unset;
+    }
+
+    .contribution-page-container {
+        height: auto;
+        overflow-y: auto;
+    }
+}
+
+.workspace-elevated-card-table {
+ padding: 10px;
+}

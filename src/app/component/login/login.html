@@ -1,0 +1,46 @@
+<div class="login-container-wrapper">
+  <div class="split-login-card">
+
+    <div class="brand-identity-side">
+      <div class="abstract-shape"></div>
+      <div class="brand-content-box">
+        <div class="app-logo-container">
+          <img src="assets/favicon.ico" alt="App Logo" class="app-logo">
+        </div>
+        <h1>Sumasoft</h1>
+        <p>Access your centralized Project tracking & Leave portal securely.</p>
+      </div>
+    </div>
+
+    <div class="interactive-form-side">
+      <div class="form-header-block">
+        <h2>Welcome</h2>
+        <p>Please enter Sumasoft domain username</p>
+      </div>
+
+      <form [formGroup]="userLoginFormGroup" autocomplete="off">
+
+        <div class="form-field-wrapper">
+          <span class="p-inputicon-left w-full">
+            <i class="pi pi-user form-field-icon"></i>
+            <input pInputText type="text" id="userName" formControlName="userName" placeholder="Domain username"
+              class="w-full prime-custom-input" />
+          </span>
+        </div>
+
+        <div class="form-field-wrapper">
+          <div class="password-field-container">
+            <i class="pi pi-lock form-field-icon"></i>
+            <p-password id="userPassword" formControlName="userPassword" [toggleMask]="true" [feedback]="false"
+              placeholder="Password" styleClass="w-full" inputStyleClass="w-full prime-custom-input"></p-password>
+          </div>
+        </div>
+
+        <p-button type="submit" label="Sign In" (click)="verifyUser()" styleClass="w-full core-submit-btn"
+          [disabled]="userLoginFormGroup.invalid">
+        </p-button>
+
+      </form>
+    </div>
+  </div>
+</div>

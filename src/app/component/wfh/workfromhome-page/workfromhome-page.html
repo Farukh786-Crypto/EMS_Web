@@ -1,0 +1,232 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Work From Home</h4>
+            </div>
+            <div class="flex align-items-center gap-2">
+                <p-button *ngIf="isEmployee || isManager" label="Add Work From Home" icon="pi pi-plus"
+                    severity="success" size="small" [raised]="true" (onClick)="addWorkFromHomeDialog()">
+                </p-button>
+            </div>
+        </div>
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search work from home details..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-select *ngIf="!isEmployee" appendTo="body" [options]="employeeOptions" [(ngModel)]="selectedEmployee"
+                    optionLabel="name" optionValue="id" placeholder="Select Employee" [showClear]="true" [filter]="true"
+                    filterBy="name" styleClass="style-dropdown-width">
+                </p-select>
+
+                <p-datepicker appendTo="body" [(ngModel)]="startDate" placeholder="Start Date" [showIcon]="true"
+                    iconDisplay="input" [minDate]="minDate" [maxDate]="maxDate" dateFormat="dd-mm-yy"
+                    styleClass="style-dropdown-width w-9rem date-small">
+                </p-datepicker>
+
+                <p-datepicker appendTo="body" [(ngModel)]="endDate" placeholder="End Date" [showIcon]="true"
+                    iconDisplay="input" [minDate]="minDate" [maxDate]="maxDate" dateFormat="dd-mm-yy"
+                    styleClass="style-dropdown-width w-9rem date-small">
+                </p-datepicker>
+
+                <p-button label="Search" icon="pi pi-search" severity="info" size="small" [raised]="true"
+                    (onClick)="searchWorkFromHomeDetails()">
+                </p-button>
+
+                <p-button label="Reset" icon="pi pi-refresh" severity="contrast" size="small" [raised]="true"
+                    (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="workFromHomes" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [rows]="100" [paginator]="true"
+                [rowsPerPageOptions]="[100, 200, 300]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [globalFilterFields]="[
+                    'employeeCode',
+                    'employeeName',
+                    'managerName',
+                    'fromDate',
+                    'toDate',
+                    'reason'
+                ]">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 120px; text-align: center;">
+                            {{ isManager ? 'Action' : 'Status' }}
+                        </th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Manager</th>
+                        <th style="min-width: 90px !important;">From Date</th>
+                        <th style="min-width: 90px !important;">To Date</th>
+                        <th style="min-width: 90px !important;">Type</th>
+                        <th>Reason</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-workFromHome>
+                    <tr>
+                        <td>
+                            <div class="flex justify-content-center gap-2">
+                                <p-badge *ngIf="showStatus(workFromHome)" 
+                                value="{{ workFromHome.status | eNumAsString: WorkFromHomeStatus }}"
+                                        [severity]="getStatusBadgeClass(workFromHome)" />
+                                <p-button *ngIf="canApproveOrReject(workFromHome)" icon="pi pi-check" severity="success"
+                                    [text]="true" [rounded]="true" size="small" pTooltip="Approve"
+                                    tooltipPosition="bottom" (onClick)="approvedWorkFromHome(workFromHome, false)">
+                                </p-button>
+                                <p-button *ngIf="canApproveOrReject(workFromHome)" icon="pi pi-times" severity="danger"
+                                    [text]="true" [rounded]="true" size="small" pTooltip="Reject"
+                                    tooltipPosition="bottom" (onClick)="openRejectModal(workFromHome)">
+                                </p-button>
+                            </div>
+                        </td>
+                        <td>{{ workFromHome.employeeCode }}</td>
+                        <td>{{ workFromHome.employeeName }}</td>
+                        <td>{{ workFromHome.managerName }}</td>
+                        <td> {{ workFromHome.fromDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ workFromHome.toDate | date:'dd-MM-yyyy' }} </td>
+                        <td>{{ workFromHome.workFromTypeName }}</td>
+                        <td>
+                            <span class="reason-text" (click)="reasonPopover.toggle($event)"
+                                [innerHTML]="workFromHome.reason">
+                            </span>
+                            <p-popover #reasonPopover>
+                                <div
+                                    style="max-width: 600px; white-space: normal; word-break: break-word;font-size: 14px;
+                                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+                                    <span [innerHTML]="workFromHome.reason"></span>
+                                </div>
+                            </p-popover>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="8">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No work from home records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Dialog -->
+<p-dialog header="Reject Reason" [(visible)]="isRejectModalVisible" [modal]="true" [draggable]="false"
+    [resizable]="false" [style]="{ width: '30rem' }" [breakpoints]="{ '768px': '95vw' }">
+    <div class="flex flex-column gap-3">
+        <div class="field">
+            <textarea pTextarea id="comments" rows="4" class="w-full mt-2" placeholder="Enter rejection reason"
+                [(ngModel)]="workFromHome.comments">
+            </textarea>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary" size="small" (onClick)="closeRejectModal()">
+            </p-button>
+            <p-button label="Reject" icon="pi pi-times" severity="danger" size="small"
+                (onClick)="submitReject(workFromHome)">
+            </p-button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Add Work From Home Dialog -->
+<p-dialog header="Work From Home" [(visible)]="isAddWorkFromHomeWindow" [modal]="true" [draggable]="false"
+    [resizable]="false" [style]="{ width: '55rem' }" [breakpoints]="{ '960px': '95vw' }">
+    <form [formGroup]="addWorkFromHomeForm">
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="fromDate" class="required-field"> From Date </label>
+                    <p-datepicker appendTo="body" formControlName="fromDate" placeholder="Select From Date"
+                        [showIcon]="true" iconDisplay="input" [minDate]="minDate" [maxDate]="maxDate"
+                        dateFormat="dd-mm-yy" inputStyleClass="w-full">
+                    </p-datepicker>
+                    <small class="p-error" *ngIf="hasWorkFromHomeValidationErros('fromDate')">
+                        From Date is required.
+                    </small>
+                </div>
+            </div>
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="toDate" class="required-field"> To Date </label>
+                    <p-datepicker appendTo="body" formControlName="toDate" placeholder="Select To Date"
+                        [showIcon]="true" iconDisplay="input" [minDate]="minDate" [maxDate]="maxDate"
+                        dateFormat="dd-mm-yy" inputStyleClass="w-full">
+                    </p-datepicker>
+                    <small class="p-error">
+                        <ng-container *ngIf="hasWorkFromHomeValidationErros('toDate')"> To Date is required.
+                        </ng-container>
+                        <ng-container *ngIf="addWorkFromHomeForm.errors?.['dateRangeInvalid']">
+                            To Date should be greater than From Date.
+                        </ng-container>
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="grid mt-2">
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="emailCC"> Email CC </label>
+                    <p-multiSelect appendTo="body" display="chip" [options]="activeEmployeeOptions"
+                        formControlName="emailCC" optionValue="name" optionLabel="name" placeholder="Select Employees"
+                        [showClear]="true" styleClass="w-full">
+                    </p-multiSelect>
+                </div>
+            </div>
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="workFromType" class="required-field"> Work From Type </label>
+                    <p-select appendTo="body" [options]="workFromTypeOptions" formControlName="workFromType"
+                        optionLabel="name" optionValue="id" placeholder="Select Work From Type" styleClass="w-full">
+                    </p-select>
+                    <small class="p-error" *ngIf="hasWorkFromHomeValidationErros('workFromType')">
+                        Work From Type is required.
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3">
+            <div class="flex flex-column gap-2">
+                <label for="reason" class="required-field"> Reason </label>
+                <p-editor id="reason" formControlName="reason" [style]="{ height: '180px' }">
+                    <ng-template pTemplate="header">
+                        <span class="ql-formats">
+                            <select class="ql-size"></select>
+                            <select class="ql-font"></select>
+                            <button type="button" class="ql-bold"> </button>
+                            <button type="button" class="ql-italic"> </button>
+                            <button type="button" class="ql-underline"> </button>
+                            <button type="button" class="ql-list" value="ordered"> </button>
+                            <button type="button" class="ql-list" value="bullet"> </button>
+                        </span>
+                    </ng-template>
+                </p-editor>
+                <small class="p-error" *ngIf="hasWorkFromHomeValidationErros('reason')">
+                    Reason is required.
+                </small>
+            </div>
+        </div>
+        <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="cancelWorkFromHomeDialog()">
+            </p-button>
+            <p-button label="Save" icon="pi pi-check" severity="success" (onClick)="addWorkFromHome()">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>

@@ -1,0 +1,77 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Bench Employees</h4>
+            </div>
+            <p-button label="Export" [raised]="true" icon="pi pi-download" severity="help" size="small"
+                [disabled]="!benchDetails || benchDetails.length === 0" (onClick)="exportExcel()">
+            </p-button>
+        </div>
+
+        <div class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search Employees..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex align-items-end gap-2 ml-auto flex-wrap">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <p-select [options]="months" optionLabel="name" optionValue="name"
+                        [(ngModel)]="selectedMonth" appendTo="body" placeholder="Select Month" size="small">
+                    </p-select>
+                </div>
+
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <p-select [options]="years" optionLabel="name" optionValue="value"
+                        [(ngModel)]="selectedYear" appendTo="body" placeholder="Select Year" size="small">
+                    </p-select>
+                </div>
+
+                <p-button label="Search" [raised]="true" icon="pi pi-search" severity="info" 
+                    size="small" (onClick)="getBenchEmployees()">
+                </p-button>
+            </div>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="benchDetails" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 270px)"
+                
+                
+                [globalFilterFields]="['employeeCode','firstName','lastName','managerName','skillSet','allocationInPercentage']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Emp Code</th>
+                        <th>Name</th>
+                        <th>Allocation</th>
+                        <th>Manager Name</th>
+                        <th>Skill Set</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-bench>
+                    <tr>
+                        <td>{{ bench.employeeCode }}</td>
+                        <td>{{ bench.firstName }} {{ bench.lastName }}</td>
+                        <td>{{ bench.allocationInPercentage }}</td>
+                        <td>{{ bench.managerName }}</td>
+                        <td>{{ bench.skillSet }}</td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="5">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">No employees found on the bench project.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

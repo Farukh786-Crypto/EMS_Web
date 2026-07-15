@@ -1,0 +1,112 @@
+<div class="workspace-view-container">
+  <div class="workspace-elevated-card">
+
+    <div class="workspace-action-header">
+      <div class="title-block">
+        <h4>Holidays</h4>
+      </div>
+      <p-button *ngIf="isHrOrManagement" label="Add Holiday" [raised]="true" icon="pi pi-plus" severity="info"
+        (click)="addHolidayDialog()" size="small" />
+    </div>
+
+    <div class="workspace-utility-control-bar">
+      <p-iconField iconPosition="left" class="global-search-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Search holidays..."
+          (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+      </p-iconField>
+
+      <div *ngIf="isHrOrManagement" class="filter-inline-dropdown-group">
+        <label for="yearSelect" class="dropdown-label">Select Year:</label>
+        <p-select #getYears [options]="years" placeholder="Select Year" [(ngModel)]="selectedYear"
+          (onChange)="getHoliday($event)"></p-select>
+      </div>
+    </div>
+
+    <div class="workspace-table-scroll-frame">
+      <p-table #dt [columns]="holidays" styleClass="compact-table" [value]="holidays" scrollHeight="calc(100vh - 300px)"
+        [scrollable]="true" [globalFilterFields]="['holidayDate', 'holidayName', 'holidayType']">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Date</th>
+            <th>Day</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th *ngIf="isHrOrManagement" style="width: 100px; text-align: center;">Active</th>
+            <th *ngIf="isHrOrManagement" style="width: 100px; text-align: center;">Action</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-holiday>
+          <tr>
+            <td class="font-medium-data">{{ holiday.holidayDate | date : "dd-MM-yyyy" }}</td>
+            <td class="text-muted-data">{{ getDayOfWeek(holiday.holidayDate) }}</td>
+            <td class="font-dark-emphasis">{{ holiday.holidayName }}</td>
+            <td>
+              <span class="workspace-status-pill"
+                [ngClass]="{'pill-primary': holiday.holidayType === 1, 'pill-info': holiday.holidayType === 2}">
+                {{ holiday.holidayType | eNumAsString:HolidayType }}
+              </span>
+            </td>
+            <td *ngIf="isHrOrManagement" style="text-align: center;">
+              <label class="workspace-custom-checkbox">
+                <input type="checkbox" [checked]="holiday.isActive === 1" disabled />
+                <span class="checkbox-indicator-box"></span>
+              </label>
+            </td>
+            <td *ngIf="isHrOrManagement" style="text-align: center;">
+              <div class="row-action-cluster-buttons">
+                <p-button icon="pi pi-pencil" severity="contrast" [text]="true" [rounded]="true"
+                  styleClass="table-action-btn edit-btn small" (onClick)="editHoliday(holiday)">
+                </p-button>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                  styleClass="table-action-btn delete-btn" (onClick)="confirmDeleteHoliday(holiday.holidayId, $event)">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="isHrOrManagement ? 6 : 4" class="table-empty-placeholder">
+              <i class="pi pi-inbox empty-icon"></i>
+              <span>No matching holiday records found</span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<p-dialog header="Employee Holiday Details" [(visible)]="isAddHolidayWindow" [modal]="true" [style]="{ width: '400px' }"
+  [resizable]="false" [draggable]="true" class="workspace-custom-dialog">
+  <form [formGroup]="addHolidayForm" class="dialog-form-layout">
+    <div class="form-field-block">
+      <label class="form-field-label field-required" for="holidayName">Holiday Name</label>
+      <input class="form-field-input" placeholder="e.g. Independence Day" id="holidayName"
+        formControlName="holidayName" />
+    </div>
+
+    <div class="form-field-block">
+      <label class="form-field-label field-required" for="holidayType">Holiday Type</label>
+      <p-select [options]="holidayOptions" optionLabel="name" optionValue="value" formControlName="holidayType"
+        placeholder="Select Type Group" appendTo="body" id="holidayType"></p-select>
+    </div>
+
+    <div class="form-field-block">
+      <label class="form-field-label field-required" for="holidayDate">Holiday Occurrence Date</label>
+      <p-datepicker id="holidayDate" formControlName="holidayDate" [showIcon]="true" iconDisplay="input"
+        placeholder="Select Date" appendTo="body" dateFormat="dd-mm-yy"></p-datepicker>
+    </div>
+
+    <div class="dialog-footer-action-deck">
+      <p-button label="Cancel" [raised]="true" severity="info" (click)="cancelHolidayDialog()" size="small" />
+      <p-button label="Save Holiday" [raised]="true" severity="info" [disabled]="addHolidayForm.invalid"
+        (click)="addHoliday()" size="small" />
+    </div>
+  </form>
+</p-dialog>
+
+<p-toast></p-toast>

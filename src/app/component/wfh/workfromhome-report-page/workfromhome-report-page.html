@@ -1,0 +1,100 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0"> Work From Home Report </h4>
+            </div>
+        </div>
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search work from home report..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-select appendTo="body" [options]="employeeOptions" [(ngModel)]="selectedEmployee" optionLabel="name"
+                    optionValue="id" placeholder="Select Employee" [showClear]="true" [filter]="true" filterBy="name"
+                    styleClass="style-dropdown-width" size="small">
+                </p-select>
+
+                <p-datepicker appendTo="body" [(ngModel)]="startDate" placeholder="Start Date" [showIcon]="true"
+                    iconDisplay="input" dateFormat="dd-mm-yy" styleClass="style-dropdown-width w-9rem">
+                </p-datepicker>
+
+                <p-datepicker appendTo="body" [(ngModel)]="endDate" placeholder="End Date" [showIcon]="true"
+                    iconDisplay="input" dateFormat="dd-mm-yy" styleClass="style-dropdown-width w-9rem">
+                </p-datepicker>
+
+                <p-button label="Search" icon="pi pi-search" severity="info" size="small" [raised]="true"
+                    (onClick)="searchWorkFromHomeDetails()">
+                </p-button>
+
+                <p-button label="Reset" icon="pi pi-refresh" severity="contrast" size="small" [raised]="true"
+                    (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="workFromHomes" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [rows]="100" [paginator]="true"
+                [rowsPerPageOptions]="[100,200,300]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [globalFilterFields]="['employeeCode','employeeName','managerName','fromDate','toDate','reason']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 120px;"> Status </th>
+                        <th> EmpCode </th>
+                        <th> EmpName </th>
+                        <th> Manager </th>
+                        <th> From Date </th>
+                        <th> To Date </th>
+                        <th> Type </th>
+                        <th> Reason </th>
+                    </tr>
+
+                </ng-template>
+
+                <ng-template pTemplate="body" let-workFromHome>
+                    <tr>
+                        <td>
+                             <p-badge value="{{ workFromHome.status | eNumAsString: WorkFromHomeStatus }}"
+                                [severity]="getStatusBadgeClass(workFromHome)" />
+                        </td>
+                        <td> {{ workFromHome.employeeCode }} </td>
+                        <td> {{ workFromHome.employeeName }} </td>
+                        <td> {{ workFromHome.managerName }} </td>
+                        <td> {{ workFromHome.fromDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ workFromHome.toDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ workFromHome.workFromTypeName }} </td>
+                        <td>
+                             <span class="reason-text" (click)="reasonPopover.toggle($event)"
+                                [innerHTML]="workFromHome.reason">
+                            </span>
+                            <p-popover #reasonPopover>
+                                <div
+                                    style="max-width: 600px; white-space: normal; word-break: break-word;font-size: 14px;
+                                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+                                    <span [innerHTML]="workFromHome.reason"></span>
+                                </div>
+                            </p-popover>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="8">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No work from home records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

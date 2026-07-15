@@ -1,0 +1,100 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <app-management-dashboard-page *ngIf="!isEmployee">
+        </app-management-dashboard-page>
+        <div class="grid mb-4">
+            <div class="card col-12 md:col-6 xl:col-3">
+                <div class="workspace-stat-card cursor-pointer" *ngIf="isManagerOrEmployee" style="background: linear-gradient(135deg, #0f766e 0%, #2dd4bf 100%);">
+                    <div class="flex justify-content-between" (click)="openEmpAttendaceDashboardDialog()"
+                    >
+                        <div>
+                            <div class="stat-label">
+                                ATTENDANCE
+                            </div>
+
+                            <small class="stat-footer text-light">
+                                View monthly attendance
+                            </small>
+                        </div>
+
+                        <div class="stat-icon bg-blue-100 text-blue-500">
+                            <i class="pi pi-calendar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-3" *ngIf="isManagerOrEmployee">
+                <div class="workspace-stat-card cursor-pointer h-full" (click)="openLeaveReportDialog()"
+                style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+
+                    <div class="flex justify-content-between">
+                        <div>
+                            <div class="stat-label">
+                                MY LEAVES
+                            </div>
+
+                            <small class="stat-footer text-light">
+                                View leave summary
+                            </small>
+                        </div>
+
+                        <div class="stat-icon bg-green-100 text-green-500">
+                            <i class="pi pi-calendar-plus"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-3" *ngIf="isEmployee">
+                <div class="workspace-stat-card cursor-pointer h-full" style="background: linear-gradient(135deg, #1e3a8a 0%, #06b6d4 100%);"
+                (click)="openEmpTimesheetDashboardDialog()">
+
+                    <div class="flex justify-content-between">
+                        <div>
+                            <div class="stat-label">
+                                TIMESHEET
+                            </div>
+
+                            <small class="stat-footer text-light">
+                                View timesheet dashboard
+                            </small>
+                        </div>
+
+                        <div class="stat-icon bg-purple-100 text-purple-500">
+                            <i class="pi pi-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="showLeaveReportDialog" [modal]="true" [draggable]="false" [resizable]="false" [closable]="true"
+    header="Leave Statistics" styleClass="no-border-dialog" [style]="{ width: '75%' }">
+    <ng-template pTemplate="headless">
+        <app-leave-report-dashboard-page *ngIf="showLeaveReportDialog" (valueChange)="onValueChanged($event)">
+        </app-leave-report-dashboard-page>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="showEmpAttendaceDashboardDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [closable]="true" styleClass="no-border-dialog">
+    <ng-template pTemplate="headless">
+        <app-attendance-dashboard-page *ngIf="showEmpAttendaceDashboardDialog"
+            (valueChange)="onAttendanceDashboardValueChanged($event)">
+        </app-attendance-dashboard-page>
+    </ng-template>
+
+</p-dialog>
+
+<p-dialog [(visible)]="showEmpTimesheetDashboardDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [closable]="true" header="Timesheet Dashboard" styleClass="no-border-dialog">
+    <ng-template pTemplate="headless">
+        <app-timesheet-dashboard-page *ngIf="showEmpTimesheetDashboardDialog"
+            (valueChange)="onTimesheetDashboardValueChanged($event)">
+        </app-timesheet-dashboard-page>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,123 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>AI Assistance</h4>
+            </div>
+            <p-button label="Add AI Assistance"
+                icon="pi pi-plus" severity="info"
+                [raised]="true" size="small"
+                (onClick)="addAiContributionDialog()">
+            </p-button>
+        </div>
+
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left"
+                class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input"
+                    placeholder="Search AI assistance..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="aiContributions" [rows]="50"
+                responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['aiContributionName','description']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 25%;">Name</th>
+                        <th>Description</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 120px;" class="text-center">Action</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-aiContribution>
+                    <tr>
+                        <td>{{ aiContribution.aiContributionName }}</td>
+                        <td>{{ aiContribution.description }}</td>
+                        <td>
+                            <span class="workspace-status-pill"
+                                [ngClass]="aiContribution.isActive ? 'pill-success' : 'pill-danger'">
+                                {{ aiContribution.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn"
+                                    (onClick)="editAiContribution(aiContribution)">
+                                </p-button>
+                                <p-button icon="pi pi-trash" severity="danger"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteAiContribution(aiContribution.aiContributionId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No AI assistance records found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddAiContributionWindow"
+    [modal]="true" [draggable]="false"
+    [resizable]="false" [closable]="true"
+    [style]="{ width: '500px' }"
+    header="{{ addAiContributionForm.value.aiContributionId ? 'Edit AI Assistance' : 'Add AI Assistance' }}"
+    (onHide)="closeAiContributionDialog()">
+
+    <form [formGroup]="addAiContributionForm"
+        class="dialog-form-layout">
+        <div class="form-field-block">
+            <label> AI Assistance Name </label>
+            <input class="form-field-input"
+                placeholder="Enter AI assistance name"
+                id="aiContributionName"
+                formControlName="aiContributionName" />
+            <span style="position: relative;"
+                class="error"
+                *ngIf="formControls['aiContributionName'].touched &&
+                formControls['aiContributionName'].invalid">
+                <small class="p-error">
+                    AI assistance name is required
+                </small>
+            </span>
+        </div>
+        <div class="form-field-block">
+            <label> Description </label>
+            <input class="form-field-input"
+                placeholder="Enter description"
+                id="description"
+                formControlName="description" />
+        </div>
+    </form>
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info"
+            [raised]="true" size="small"
+            (onClick)="closeAiContributionDialog()">
+        </p-button>
+        <p-button [raised]="true" severity="info"
+            size="small" (onClick)="addUpdateAiContribution()"
+            [disabled]="addAiContributionForm.invalid"
+            label="{{ addAiContributionForm.value.aiContributionId ? 'Update' : 'Save' }}">
+        </p-button>
+    </div>
+</p-dialog>

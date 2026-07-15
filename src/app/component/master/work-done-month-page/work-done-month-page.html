@@ -1,0 +1,99 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Work Done Month</h4>
+            </div>
+        </div>
+
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left" class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input"
+                    placeholder="Search work done month..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex-grow-1"></div>
+
+             <div class="filter-inline-dropdown-group">
+                <label for="yearSelect" class="dropdown-label">Select Year:</label>
+                <p-select #getYears [options]="years" placeholder="Select Year" [(ngModel)]="selectedYear"
+                (onChange)="getWorkDoneMonths()"></p-select>
+            </div>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="workDoneMonths"
+                responsiveLayout="scroll"
+                styleClass="compact-table"
+                [scrollable]="true"
+                scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['month','year','financialYear']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Financial Year</th>
+                        <th style="width: 120px;">Status</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-workDoneMonth>
+                    <tr>
+                        <td>{{ workDoneMonth.month }}</td>
+                        <td>{{ workDoneMonth.year }}</td>
+                        <td>{{ workDoneMonth.financialYear }}</td>
+                        <td>
+                            <label class="workspace-custom-checkbox" style="cursor: pointer;">
+                                <input type="checkbox" [checked]="workDoneMonth.isActive === 1"
+                                [disabled]="workDoneMonth.isActive === 1" 
+                                (change)="onCheckboxChange(workDoneMonth)"/>
+                                <span class="checkbox-indicator-box"></span>
+                            </label>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No work done months found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isDeactivateMonthDialogVisible"
+    [modal]="true" [draggable]="false"
+    [resizable]="false" closable]="true"
+    [style]="{ width: '420px' }" header="Activate Month"
+    (onHide)="cancelMonthDeactivate()">
+
+    <div class="dialog-confirm-content">
+        <p>
+            Are you sure you want to activate the month of
+            <b>{{ activateWorkDoneMonth?.month }} {{ activateWorkDoneMonth?.year }}</b>?
+        </p>
+    </div>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="No" severity="secondary"
+            [raised]="true" size="small"
+            (onClick)="cancelMonthDeactivate()">
+        </p-button>
+
+        <p-button label="Yes" severity="info"
+            [raised]="true" size="small"
+            (onClick)="confirmMonthDeactivate()">
+        </p-button>
+    </div>
+</p-dialog>

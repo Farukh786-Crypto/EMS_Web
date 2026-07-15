@@ -1,0 +1,249 @@
+<div class="app-viewport" (click)="closeDropdowns()">
+
+    <div class="theme-sidebar">
+        <div class="sidebar-logo-box">
+            <img src="./assets/images/sumasoft-short.svg" class="logo">
+        </div>
+
+        <ul class="theme-layout-menu">
+
+            <div class="menu-item-group">
+                <a class="menu-item-link" routerLink="/dashboard">
+                    <i class="pi pi-home"></i>
+                    <span class="tooltip-text">Dashboard</span>
+                </a>
+            </div>
+
+            <div class="menu-item-group" *hasPermission="['Management','HR']">
+                <a class="menu-item-link" routerLink="/employee">
+                    <i class="pi pi-users"></i>
+                    <span class="tooltip-text">Employee List</span>
+                </a>
+            </div>
+
+            <div class="menu-item-group">
+                <a class="sub-menu-toggle">
+                    <i class="pi pi-briefcase"></i>
+                </a>
+                <div class="sidebar-menus-panel">
+                    <h6>Project Tracking</h6>
+                    <ul>
+                        <li *hasPermission="['Manager']"><a routerLink="/project/assign-project-emp">Assign Project to
+                                Employee</a></li>
+                        <li *hasPermission="['Management','HR']"><a routerLink="/project">Project</a></li>
+                        <li *hasPermission="['Management','HR']"><a routerLink="/project/assign-project-mgr">Assign
+                                Project to Managers</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a
+                                routerLink="/project/report/allocation-monthly">Employee Monthwise Report</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a
+                                routerLink="/project/allocation-summary">Allocation Report</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a
+                                routerLink="/project/report/allocaiton-matrix">Allocation Matrix</a></li>
+                        <li *hasPermission="['Management','HR','Manager','Employee']"><a
+                                routerLink="/project/allocation">Allocation</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a routerLink="/project/report/bench">Bench
+                                Report</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="menu-item-group">
+                <a class="sub-menu-toggle">
+                    <i class="pi pi-calendar"></i>
+                </a>
+                <div class="sidebar-menus-panel">
+                    <h6>Leave Management</h6>
+                    <ul>
+                        <li *hasPermission="['Manager','Employee']"><a routerLink="/leave">My Leaves</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a routerLink="/leave/employee">Employee
+                                Leaves</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a routerLink="/leave/report">Leave
+                                Report</a></li>
+                        <li *hasPermission="['Manager','Employee']"><a routerLink="/wfh">Work From Home</a></li>
+                        <li *hasPermission="['Management','HR','Manager']"><a routerLink="/wfh/report">Work From Home
+                                Report</a></li>
+                        <li *hasPermission="['Management','HR','Manager','Employee']"><a
+                                routerLink="/leave/holiday">Holiday List</a></li>
+                        <li *hasPermission="['Management','HR']"><a routerLink="/leave/revert">Revert Leave</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="menu-item-group" *hasPermission="['Manager','Employee']">
+                <a class="sub-menu-toggle">
+                    <i class="pi pi-clock"></i>
+                </a>
+                <div class="sidebar-menus-panel">
+                    <h6>Timesheet</h6>
+                    <ul>
+                        <li *hasPermission="['Manager','Employee']"><a routerLink="/timesheet">Timesheet</a></li>
+                        <li *hasPermission="['Manager']"><a routerLink="/timesheet/matrix">Timesheet Matrix</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="menu-item-group">
+                <a class="menu-item-link" routerLink="/attendance">
+                    <i class="pi pi-check-square"></i>
+                    <span class="tooltip-text">Attendance
+                    </span>
+                </a>
+            </div>
+
+            <div class="menu-item-group" *hasPermission="['Management','Manager','HR','Employee']">
+                <a class="menu-item-link" routerLink="/compliancecheck">
+                    <i class="pi pi-download"></i>
+                    <span class="tooltip-text">
+                        Compliance Check
+                    </span>
+                </a>
+            </div>
+
+            <div class="menu-item-group" *hasPermission="['Management','HR']" routerLinkActive="active">
+                <a class="sub-menu-toggle" routerLinkActive="active-menu" [routerLinkActiveOptions]="{ exact: true }">
+                    <i class="pi pi-cog"></i>
+                </a>
+                <div class="sidebar-menus-panel">
+                    <h6>Configuration Masters</h6>
+                    <ul>
+                        <li><a routerLink="/master/holiday">Holiday</a></li>
+                        <li><a routerLink="/master/department">Department</a></li>
+                        <li><a routerLink="/master/designation">Designation</a></li>
+                        <li><a routerLink="/master/leave-type">Leave Type</a></li>
+                        <li><a routerLink="/master/location">Location</a></li>
+                        <li><a routerLink="/master/taskCategory">Task Category</a></li>
+                        <li><a routerLink="/master/workdonemonth">Work Done Month</a></li>
+                        <li><a routerLink="/master/aiContribution">AI Assistance</a></li>
+                    </ul>
+                </div>
+            </div>
+        </ul>
+    </div>
+
+    <div class="main-viewport-frame">
+        <div class="theme-topbar">
+            <div class="flex-grow-1"></div>
+            <div class="theme-profile">
+                <button type="button" class="theme-profile-button" (click)="toggleProfileDropdown($event)">
+                    <div class="avatar-placeholder">
+                        {{loggedInUserInitials | initials}}
+                    </div>
+
+                    <span class="profile-details">
+                        <span class="profile-name">{{loggedInUser}}</span>
+                        <span class="profile-job">{{loggedInUserRole}}</span>
+                    </span>
+                    <i class="pi pi-angle-down profile-arrow" [class.rotate]="isProfileOpen()">
+                    </i>
+                </button>
+
+                <ul class="theme-profile-list" [class.open]="isProfileOpen()">
+                    <li (click)="displayProfile()"> <i class="pi pi-user"></i> Profile </li>
+                    <li (click)="logOut()"> <i class="pi pi-sign-out"></i> Sign Out </li>
+                </ul>
+            </div>
+        </div>
+
+        <router-outlet />
+    </div>
+
+    <p-dialog
+    header="Profile Information"
+    [(visible)]="showProfileDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '50rem', maxWidth: '95vw' }"
+    styleClass="profile-dialog">
+
+    <form [formGroup]="profileForm">
+
+        <!-- Header -->
+        <div class="flex align-items-center gap-4 mb-5">
+
+            <div class="avatar-placeholder1">
+                {{ loggedInUserInitials | initials }}
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <div class="text-2xl font-semibold">
+                    {{ employee.firstName }} {{ employee.lastName }}
+                </div>
+
+                <p-tag
+                    severity="info"
+                    [value]="'Employee Code : ' + employee.employeeCode">
+                </p-tag>
+            </div>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="col-12 md:col-6">
+                <label class="field-label">
+                    Email Address
+                </label>
+
+                <div class="field-value">
+                    {{ employee.email }}
+                </div>
+            </div>
+
+            <div class="col-12 md:col-3">
+                <label class="field-label">
+                    Joining Date
+                </label>
+
+                <div class="field-value">
+                    {{ employee.dateOfJoining | date:'dd-MMM-yyyy' }}
+                </div>
+            </div>
+
+            <div class="col-12 md:col-3">
+                <label class="field-label">
+                    Designation
+                </label>
+
+                <div class="field-value">
+                    {{ employee.designationName }}
+                </div>
+            </div>
+
+            <div class="col-12 mt-3">
+
+                <label class="field-label mb-2">
+                    Skill Set
+                </label>
+
+                <textarea
+                    pTextarea
+                    rows="4"
+                    class="w-full"
+                    formControlName="skillSet"
+                    placeholder="Angular, .NET, SQL Server, Azure...">
+                </textarea>
+
+            </div>
+
+        </div>
+
+        <div class="flex justify-content-end gap-2 mt-5">
+
+            <p-button
+                label="Cancel"
+                severity="secondary"
+                (onClick)="cancelEdit()">
+            </p-button>
+
+            <p-button
+                label="Save Changes"
+                icon="pi pi-check"
+                severity="success"
+                (onClick)="saveSkillSet()">
+            </p-button>
+
+        </div>
+
+    </form>
+
+</p-dialog>

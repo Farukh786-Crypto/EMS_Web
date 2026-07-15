@@ -1,0 +1,97 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Departments</h4>
+                <p class="subtitle">Manage departments and organizational units</p>
+            </div>
+            <p-button label="Add Department" [raised]="true" icon="pi pi-plus" severity="info"
+                (click)="addDepartmentDialog()" size="small" />
+        </div>
+
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left" class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search department..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+
+            <p-table #dt [value]="departments" responsiveLayout="scroll" styleClass="compact-table"
+                dataKey="departmentId" [scrollable]="true" scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['departmentName']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 80px;">Id</th>
+                        <th>Department Name</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 120px;" class="text-center">Action</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-department>
+                    <tr>
+                        <td> {{ department.departmentId }} </td>
+                        <td> {{ department.departmentName }} </td>
+                        <td>
+                            <span class="workspace-status-pill"
+                                [ngClass]="department.isActive ? 'pill-success' : 'pill-danger'">
+                                {{ department.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn" (onClick)="editDepartment(department)">
+                                </p-button>
+                                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteDepartment(department.departmentId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No departments found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddDepartmentWindow" [modal]="true" [draggable]="false" [resizable]="false" [closable]="true"
+    [style]="{ width: '450px' }"
+    header="{{ addDepartmentForm.value.departmentId ? 'Edit Department' : 'Add Department' }}"
+    (onHide)="cancelDepartmentDialog()">
+
+    <form [formGroup]="addDepartmentForm" class="dialog-form-layout">
+        <div class="form-field-block">
+            <label> Department Name </label>
+            <input class="form-field-input" placeholder="Enter department name" id="departmentName"
+                formControlName="departmentName" />
+
+            <span style="position: relative;" class="error"
+                *ngIf="formControls['departmentName'].touched && formControls['departmentName'].invalid">
+                <small class="p-error"> Department name is required </small>
+            </span>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" [raised]="true" severity="info" (click)="cancelDepartmentDialog()" size="small" />
+        <p-button label="{{ addDepartmentForm.value.departmentId ? 'Update' : 'Save' }}" [raised]="true" severity="info"
+            [disabled]="addDepartmentForm.invalid" (click)="addDepartment()" size="small" />
+    </div>
+</p-dialog>

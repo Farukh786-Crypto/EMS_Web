@@ -1,0 +1,138 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header">
+            <div class="title-block">
+                <h4>Locations</h4>
+                <p class="subtitle">Manage office and work locations</p>
+            </div>
+            <p-button label="Add Location" icon="pi pi-plus"
+                severity="info" [raised]="true"
+                size="small" (onClick)="addLocationDialog()">
+            </p-button>
+        </div>
+
+        <div class="workspace-utility-control-bar">
+            <p-iconField iconPosition="left"
+                class="global-search-wrapper">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input"
+                    placeholder="Search location..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="locations"
+                dataKey="locationId"
+                responsiveLayout="scroll"
+                styleClass="compact-table"
+                [scrollable]="true"
+                scrollHeight="calc(100vh - 300px)"
+                [globalFilterFields]="['locationName','locationCity','locationAddress']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Location Name</th>
+                        <th>City</th>
+                        <th>Address</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 120px;" class="text-center"> Action </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-location>
+                    <tr>
+                        <td>{{ location.locationName }}</td>
+                        <td>{{ location.locationCity }}</td>
+                        <td>{{ location.locationAddress }}</td>
+                        <td>
+                            <span class="workspace-status-pill"
+                                [ngClass]="location.isActive ? 'pill-success' : 'pill-danger'">
+                                {{ location.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="workspace-action-buttons">
+                                <p-button icon="pi pi-pencil" severity="contrast"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn edit-btn"
+                                    (onClick)="editLocation(location)">
+                                </p-button>
+
+                                <p-button icon="pi pi-trash" severity="danger"
+                                    [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn"
+                                    (onClick)="confirmDeleteLocation(location.locationId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="5">
+                            <div class="workspace-empty-state">
+                                <i class="pi pi-inbox"></i>
+                                <p>No locations found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="isAddLocationWindow"
+    [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="false"
+    [style]="{ width: '500px' }"
+    (onHide)="cancelLocationDialog()"
+    header="{{ addLocationForm.value.locationId ? 'Edit Location' : 'Add Location' }}">
+
+    <form [formGroup]="addLocationForm" class="dialog-form-layout">
+        <div class="form-field-block">
+            <label>Location Name</label>
+            <input class="form-field-input" formControlName="locationName"
+                placeholder="Enter location name" />
+            <span class="error" style="position: relative;"
+                *ngIf="formControls['locationName'].touched &&
+                formControls['locationName'].invalid">
+                <small class="p-error"> Location name is required </small>
+            </span>
+        </div>
+        <div class="form-field-block">
+            <label>City</label>
+            <input class="form-field-input"
+                formControlName="locationCity"
+                placeholder="Enter city" />
+            <span class="error"
+                style="position: relative;"
+                *ngIf="formControls['locationCity'].touched &&
+                formControls['locationCity'].invalid">
+                <small class="p-error"> City is required </small>
+            </span>
+        </div>
+
+        <div class="form-field-block">
+            <label>Address</label>
+            <input class="form-field-input" formControlName="locationAddress"
+                placeholder="Enter address" />
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info"
+            [raised]="true" size="small"
+            (onClick)="cancelLocationDialog()">
+        </p-button>
+
+        <p-button severity="info" [raised]="true"
+            size="small"
+            [disabled]="addLocationForm.invalid"
+            label="{{ addLocationForm.value.locationId ? 'Update' : 'Save' }}"
+            (onClick)="addLocation()">
+        </p-button>
+    </div>
+</p-dialog>

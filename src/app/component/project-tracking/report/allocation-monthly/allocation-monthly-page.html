@@ -1,0 +1,88 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Employee Report</h4>
+            </div>
+            <p-button label="Export" [raised]="true" icon="pi pi-download" severity="help" size="small"
+                [disabled]="!employee || employee.length === 0" (onClick)="exportExcel()">
+            </p-button>
+        </div>
+
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search employees..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex align-items-center gap-2 ml-auto flex-wrap">
+                <p-select [options]="months" optionLabel="name" optionValue="name" size="small"
+                    placeholder="Select Month" [(ngModel)]="selectedMonth" (onChange)="getSelectedMonth($event)">
+                </p-select>
+
+                <p-select [options]="years" optionLabel="name" optionValue="value" size="small"
+                    placeholder="Select Year" [(ngModel)]="selectedYear" (onChange)="getEmployeeByYear($event)">
+                </p-select>
+                <p-button label="Search" [raised]="true" icon="pi pi-search" severity="info" size="small"
+                    (onClick)="allEmployeeReport(selectedMonth, selectedYear)">
+                </p-button>
+            </div>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="employee" responsiveLayout="scroll" styleClass="compact-table" [scrollable]="true"
+                scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="100" [rowsPerPageOptions]="[50,100,200]"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['month', 'employeeCode', 'employeeName', 'dateOfJoining', 'dateOfLeaving', 'projectManager', 'projectName', 'allocation', 'aiContributionName', 'projectType']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Month</th>
+                        <th>Emp Code</th>
+                        <th>Employee Name</th>
+                        <th>DOJ</th>
+                        <th>Date of Exit</th>
+                        <th>PM Name</th>
+                        <th>Project Name</th>
+                        <th>Is Billable</th>
+                        <th>AI Usage</th>
+                        <th>Utilization %</th>
+                        <th>Type</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-employee>
+                    <tr [ngClass]="{ 'na-row': employee.projectName === 'NA' }">
+                        <td>{{ employee.month }}</td>
+                        <td>{{ employee.employeeCode }}</td>
+                        <td>{{ employee.employeeName }}</td>
+                        <td>{{ employee.dateOfJoining | date:'dd-MM-yyyy' }}</td>
+                        <td>{{ employee.dateOfLeaving !== '0001-01-01T00:00:00' ? (employee.dateOfLeaving | date:'dd-MM-yyyy') : '' }} </td>
+                        <td>{{ employee.projectManager }}</td>
+                        <td>{{ employee.projectName }}</td>
+                        <td>
+                            <p-checkbox [binary]="true" [ngModel]="employee.isBillable === 1" [disabled]="true">
+                            </p-checkbox>
+                        </td>
+                        <td>{{ employee.aiContributionName }}</td>
+                        <td>{{ employee.allocation }}</td>
+                        <td>{{ employee.projectType }}</td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="10">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">No employee records found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

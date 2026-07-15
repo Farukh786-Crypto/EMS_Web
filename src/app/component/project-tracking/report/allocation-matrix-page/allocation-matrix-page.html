@@ -1,0 +1,112 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Allocation Matrix</h4>
+            </div>
+
+            <p-button label="Export" [raised]="true" icon="pi pi-download" severity="help" size="small"
+                (onClick)="exportExcel()"
+                [disabled]="!allocationDetailsByManager || allocationDetailsByManager.length === 0">
+            </p-button>
+
+        </div>
+
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search allocation matrix..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex align-items-center gap-2 flex-wrap">
+                @if (isManagementRole()) {
+                <p-select [options]="managers" [(ngModel)]="selectedRole" optionLabel="name"
+                    placeholder="Select Manager" appendTo="body" [filter]="true" filterBy="name" [showClear]="true"
+                    size="small" class="style-filter-dropdown">
+                </p-select>
+                }
+
+                <p-select [options]="years" [(ngModel)]="selectedYear" optionLabel="name" optionValue="value"
+                    placeholder="Select Year" appendTo="body" size="small" class="style-filter-dropdown"
+                    (onChange)="getEmployeeByYear($event)">
+                </p-select>
+
+                <p-button label="Search" icon="pi pi-search" severity="info" [raised]="true" size="small"
+                    (onClick)="allocationByManagerId(selectedRole?.roleId ?? 0, selectedYear)">
+                </p-button>
+
+                <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [raised]="true" size="small"
+                    (onClick)="getAllManagersData()">
+                </p-button>
+            </div>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="allocationDetailsByManager" responsiveLayout="scroll"
+                styleClass="compact-table p-datatable-striped" [scrollable]="true" scrollDirection="horizontal"
+                scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="100"
+                [rowsPerPageOptions]="[100, 200, 300]"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['employeeCode','fullName','dateOfJoining','april','may','june','july','august','september','october','november','december','january','february','march']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Emp Code</th>
+                        <th>Name</th>
+                        <th>DOJ</th>
+                        <th>DOL</th>
+                        <th>Manager</th>
+                        <th>Apr</th>
+                        <th>May</th>
+                        <th>Jun</th>
+                        <th>Jul</th>
+                        <th>Aug</th>
+                        <th>Sep</th>
+                        <th>Oct</th>
+                        <th>Nov</th>
+                        <th>Dec</th>
+                        <th>Jan</th>
+                        <th>Feb</th>
+                        <th>Mar</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-allocation>
+                    <tr [ngClass]="{ 'na-row': allocation.dateOfLeaving !== null }">
+                        <td>{{ allocation.employeeCode }}</td>
+                        <td>{{ allocation.fullName }}</td>
+                        <td>{{ allocation.dateOfJoining | date:'dd-MM-yyyy' }} </td>
+                        <td>{{ allocation.dateOfLeaving | date:'dd-MM-yyyy' }} </td>
+                        <td>{{ allocation.managerName }}</td>
+                        <td> <p-badge [value]="allocation.april" [severity]="matrixSeverity(allocation.april)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.may" [severity]="matrixSeverity(allocation.may)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.june" [severity]="matrixSeverity(allocation.june)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.july" [severity]="matrixSeverity(allocation.july)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.august" [severity]="matrixSeverity(allocation.august)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.september" [severity]="matrixSeverity(allocation.september)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.october" [severity]="matrixSeverity(allocation.october)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.november" [severity]="matrixSeverity(allocation.november)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.december" [severity]="matrixSeverity(allocation.december)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.january" [severity]="matrixSeverity(allocation.january)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.february" [severity]="matrixSeverity(allocation.february)"></p-badge></td>
+                        <td> <p-badge [value]="allocation.march" [severity]="matrixSeverity(allocation.march)"></p-badge></td>
+                    </tr>
+
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="17">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No allocation records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

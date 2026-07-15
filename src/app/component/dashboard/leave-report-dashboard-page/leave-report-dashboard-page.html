@@ -1,0 +1,73 @@
+<div class="card" *ngIf="isEmployee || isManager">
+    <div class="card-title">
+        <h2>Leave Statistics</h2>
+        <div class="header-actions">
+            <p-badge value="{{ financialYear }}" severity="secondary"/>
+            <span class="close-icon" (click)="closeLeaveReport()" title="Close">
+                &#10005; 
+            </span>
+        </div>
+    </div>
+
+    <div class="profile-section">
+        <div class="avatar-placeholder">{{employeeLeaveReport.employeeName | initials}}</div>
+
+        <div class="employee-details">
+            <div class="employee-name">{{employeeLeaveReport.employeeName}}</div>
+            <p-badge value="{{ employeeLeaveReport.employeeCode }}" badgeSize="large" severity="secondary"/>
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <label>Reporting Manager</label>
+                    <span>{{employeeLeaveReport.managerName}}</span>
+                </div>
+                <div class="meta-item">
+                    <label>HR</label>
+                    <span>{{employeeLeaveReport.hrName}}</span>
+                </div>
+                <div class="meta-item">
+                    <label>Date of Joining</label>
+                    <span>{{employeeLeaveReport.joiningDate | date: "dd-MM-yyyy"}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="metrics-container">
+        <div class="stats-grid">
+            <!-- Total Leaves -->
+            <div class="stat-card total">
+                <span class="stat-label">Total Leaves</span>
+                <span class="stat-value">{{employeeLeaveReport.totalLeaves}}</span>
+            </div>
+
+            <!-- Balanced Leaves (Highlighted) -->
+            <div class="stat-card balance">
+                <span class="stat-label">Balance</span>
+                <span class="stat-value">{{employeeLeaveReport.balanceLeaves}}</span>
+            </div>
+
+            <!-- Taken Leaves -->
+            <div class="stat-card taken">
+                <span class="stat-label">Taken</span>
+                <span class="stat-value">{{employeeLeaveReport.takenLeaves}}</span>
+            </div>
+
+            <!-- Unpaid Leaves -->
+            <div class="stat-card unpaid">
+                <span class="stat-label">Unpaid</span>
+                <span class="stat-value">{{employeeLeaveReport.unpaidLeaves}}</span>
+            </div>
+
+            <!-- Minor Details grouped -->
+            <div class="stat-card neutral">
+                <span class="stat-label">Carry Fwd</span>
+                <span class="stat-value">{{employeeLeaveReport.carryForwardBalance}}</span>
+            </div>
+
+            <div class="stat-card neutral">
+                <span class="stat-label">Encashment</span>
+                <span class="stat-value">{{employeeLeaveReport.leaveEncashmentBalance}}</span>
+            </div>
+        </div>
+    </div>
+</div>

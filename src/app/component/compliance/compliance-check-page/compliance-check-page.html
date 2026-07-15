@@ -1,0 +1,238 @@
+<section class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <!-- Header -->
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Compliance Checks</h4>
+            </div>
+
+            <div class="flex align-items-center gap-2">
+                <p-button *ngIf="!isEmployeeOrManager && complianceChecksDetails.length > 0" icon="pi pi-download"
+                    severity="help" size="small" [raised]="true" pTooltip="Download XLS" tooltipPosition="bottom"
+                    label="Export" (onClick)="exportExcel()">
+                </p-button>
+
+                <p-button *ngIf="isEmployeeOrManager" label="Add Compliance" icon="pi pi-plus" severity="success"
+                    size="small" [raised]="true" (onClick)="toggleAttachmentDialog()">
+                </p-button>
+
+                <p-button *ngIf="isHR" label="Missing Employees" severity="info" size="small" [raised]="true"
+                    (onClick)="showHideMissingEmployeesDialog()">
+                </p-button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search compliance details..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="complianceChecksDetails" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [rows]="50" [paginator]="true"
+                [rowsPerPageOptions]="[50, 100, 200]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [globalFilterFields]="[
+                    'employeeCode',
+                    'firstName',
+                    'lastName',
+                    'complianceCheckType',
+                    'fileName'
+                ]">
+
+                <!-- Header -->
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                        <th>Compliance Type</th>
+                        <th>Uploaded On</th>
+                        <th style="width: 120px; text-align: center;">Action</th>
+                    </tr>
+                </ng-template>
+
+                <!-- Body -->
+                <ng-template pTemplate="body" let-complianceChecks>
+                    <tr>
+                        <td>{{ complianceChecks.employeeCode }}</td>
+                        <td> {{ complianceChecks.firstName }} {{ complianceChecks.lastName }} </td>
+                        <td>{{ complianceChecks.complianceCheckType }}</td>
+                        <td> {{ complianceChecks.createdOn | date:'dd-MM-yyyy' }} </td>
+                        <td>
+                            <div class="flex justify-content-center">
+                                <p-button icon="pi pi-download" severity="help" [text]="true" [rounded]="true"
+                                    size="small" pTooltip="Download Attachment" tooltipPosition="bottom"
+                                    (onClick)="downloadFile(complianceChecks)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <!-- Empty -->
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="5">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No compliance records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</section>
+
+<!-- Add Compliance Dialog -->
+<p-dialog header="Compliance Attachments" [(visible)]="isAttachmentDialogVisible" [modal]="true" [draggable]="false"
+    [resizable]="false" [style]="{ width: '35rem' }" [breakpoints]="{ '768px': '95vw' }">
+    <form [formGroup]="addAttachmentForm">
+        <div class="flex flex-column gap-4">
+            <div class="flex flex-column gap-2">
+                <label class="required-field">Compliance Type</label>
+                <p-select appendTo="body" [options]="complianceOptions" optionLabel="name" optionValue="id"
+                    formControlName="complianceId" placeholder="Select Compliance Type" styleClass="w-full">
+                </p-select>
+
+                <small class="p-error" *ngIf="addAttachmentForm.get('complianceId')?.touched &&
+                           addAttachmentForm.get('complianceId')?.invalid">
+                    Compliance type is required.
+                </small>
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <label class="required-field">Attachment</label>
+                <input #fileInput type="file" class="p-inputtext p-component w-full" accept=".jpg,.png"
+                    (change)="onFileChange($event)" />
+                <small class="p-error" *ngIf="addAttachmentForm.get('File')?.touched &&
+                           addAttachmentForm.get('File')?.hasError('required')">
+                    Attachment is required.
+                </small>
+                <small class="p-error" *ngIf="addAttachmentForm.get('File')?.touched &&
+                           addAttachmentForm.get('File')?.hasError('invalidFileType')">
+                    Only JPG and PNG files are allowed.
+                </small>
+                <small class="p-error" *ngIf="addAttachmentForm.get('File')?.touched &&
+                           addAttachmentForm.get('File')?.hasError('invalidFileSize')">
+                    File size must not exceed 5MB.
+                </small>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="toggleAttachmentDialog()">
+            </p-button>
+            <p-button label="Save" icon="pi pi-check" severity="success" (onClick)="addUploadComplianceCheck()">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<!-- Missing Employees Dialog -->
+<p-dialog header="Compliance Check Reminder" [(visible)]="isMissingEmployeeDialogVisible" [modal]="true"
+    [draggable]="false" [resizable]="false" [style]="{ width: '55rem' }" [breakpoints]="{ '960px': '95vw' }">
+
+    <form [formGroup]="missingEmployeeForm">
+        <div class="grid">
+            <!-- Compliance Type -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="required-field">Compliance Type</label>
+                    <p-select appendTo="body" [options]="complianceOptions" optionLabel="name" optionValue="id"
+                        formControlName="complianceId" placeholder="Select Compliance Type" styleClass="w-full"
+                        (onChange)="onComplianceChange($event)">
+                    </p-select>
+                    <small class="p-error" *ngIf="missingEmployeeForm.get('complianceId')?.touched &&
+                               missingEmployeeForm.get('complianceId')?.invalid">
+                        Compliance type is required.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Employees -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="required-field">Missing Employees</label>
+                    <p-multiSelect appendTo="body" [options]="employeeOptions" optionLabel="name"
+                        placeholder="Select Employees" formControlName="employeeIds" [(ngModel)]="selectedEmployees"
+                        display="chip" styleClass="w-full">
+                    </p-multiSelect>
+                    <small class="p-error" *ngIf="missingEmployeeForm.get('employeeIds')?.touched &&
+                               missingEmployeeForm.get('employeeIds')?.invalid">
+                        Employees are required.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Selected Employees -->
+            <div class="col-12" *ngIf="missingEmployeeForm.get('employeeIds')?.value?.length">
+                <div class="flex flex-column gap-2">
+                    <label>Selected Employees</label>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="custom-chip" *ngFor="let emp of selectedEmployees">
+                            <span class="p-chip-text">
+                                {{ emp.name }}
+                            </span>
+                            <i class="pi pi-times-circle cursor-pointer" (click)="removeEmployees(emp)">
+                            </i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="flex flex-column gap-2">
+                    <label>Attachment</label>
+                    <input #emailFileInput type="file" class="p-inputtext p-component w-full"
+                        (change)="onSendEMailFileChange($event)" />
+                </div>
+            </div>
+
+            <!-- Email Description -->
+            <div class="col-12">
+                <div class="flex flex-column gap-2">
+                    <label class="required-field"> Email Description </label>
+                    <p-editor id="emailDescription" formControlName="emailDescription" [style]="{ height: '180px' }">
+                        <ng-template pTemplate="header">
+                            <span class="ql-formats">
+                                <select class="ql-size"></select>
+                                <select class="ql-font"></select>
+
+                                <button type="button" class="ql-bold"></button>
+                                <button type="button" class="ql-italic"></button>
+                                <button type="button" class="ql-underline"></button>
+
+                                <button type="button" class="ql-list" value="ordered"> </button>
+                                <button type="button" class="ql-list" value="bullet"> </button>
+                            </span>
+                        </ng-template>
+                    </p-editor>
+
+                    <small class="p-error" *ngIf="missingEmployeeForm.get('emailDescription')?.touched &&
+                               missingEmployeeForm.get('emailDescription')?.invalid">
+                        Email Description is required.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="showHideMissingEmployeesDialog()">
+            </p-button>
+            <p-button label="Send Email" icon="pi pi-send" severity="success" (onClick)="sendEmail()">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>

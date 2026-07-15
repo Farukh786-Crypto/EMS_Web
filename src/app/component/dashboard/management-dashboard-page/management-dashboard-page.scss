@@ -1,0 +1,43 @@
+.workspace-stat-card-tot-emp {
+    background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+}
+
+.workspace-stat-card-in-office {
+    background: linear-gradient(135deg, #0d9488 0%, #007299 100%);
+}
+
+.workspace-stat-card-leave {
+    background: linear-gradient(135deg, #9d174d 0%, #f97316 100%);
+}
+
+.workspace-stat-card-wfh {
+    background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+}
+
+.progress {
+    --p-progressbar-background: rgba(255, 255, 255, 0.25);
+    --p-progressbar-value-background: white;
+    --p-progressbar-height: 8px;
+}
+
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 5px;
+}
+
+.text-alert {
+    color: #ffe4e6;
+    font-weight: 600;
+    background: rgba(225, 29, 72, 0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.dashboard-scroll-container {
+    height: calc(100vh - 80px); // adjust based on header/navbar
+    overflow-y: auto;
+    overflow-x: hidden;
+}

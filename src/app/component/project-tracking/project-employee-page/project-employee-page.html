@@ -1,0 +1,123 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Assign Project to Employee</h4>
+            </div>
+            <p-button label="Assign Project" icon="pi pi-plus" severity="info" size="small" [raised]="true"
+                (onClick)="openProjectAssignModal()">
+            </p-button>
+        </div>
+        <div class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+        </div>
+        <div class="workspace-table-scroll-frame mt-3">
+            <p-table #dt [value]="onProjectSelectionTableResponse" dataKey="projectId" [paginator]="true" [rows]="25"
+                [rowsPerPageOptions]="[25,50,100]"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [showCurrentPageReport]="true" responsiveLayout="scroll" styleClass="compact-table assignment-table"
+                [globalFilterFields]="['employeeCode','projectName','employeeName']" [scrollable]="true"
+                scrollHeight="calc(100vh - 320px)">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="min-width: 180px;"> Employee Code </th>
+                        <th style="min-width: 220px;"> Employee Name </th>
+                        <th style="min-width: 250px;"> Project Name </th>
+                        <th style="width: 100px; text-align: center;"> Action </th>
+                    </tr>
+                </ng-template>
+                <!-- Body -->
+                <ng-template pTemplate="body" let-employee>
+                    <tr>
+                        <td>{{ employee.employeeCode }}</td>
+                        <td>{{ employee.employeeName }}</td>
+                        <td>{{ employee.projectName }}</td>
+                        <td>
+                            <div class="flex justify-content-center">
+                                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn delete-btn small"
+                                    (onClick)="confirmDeleteProjectEmployee(employee.projectEmployeeId, $event)">
+                                </p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <!-- Empty -->
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4">
+                            <div class="workspace-empty-state text-center p-4">
+                                <i class="pi pi-inbox text-3xl text-500"></i>
+                                <p class="mt-2 text-600 mb-0">
+                                    No records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Project Dialog -->
+<p-dialog header="Assign Project" [(visible)]="isDisplayAssignProject" [modal]="true" [draggable]="false"
+    [resizable]="false" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '650px' }"
+    (onHide)="closeAssignProjectModal()">
+
+    <form [formGroup]="addProjectToEmployeeFormGroup" autocomplete="off">
+        <div class="grid style-fluid-form-grid p-fluid">
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label class="font-semibold required"> Project Name </label>
+                    <p-select appendTo="body" [options]="projectOptions" optionLabel="name" optionValue="id"
+                        formControlName="projectId" [filter]="true" filterBy="name" [showClear]="true"
+                        placeholder="Select Project Name" size="small">
+                    </p-select>
+                </div>
+
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectEmpFormError('projectId')">
+                    Project Name is required
+                </span>
+            </div>
+
+            <div class="col-12">
+                <div class="flex align-items-center gap-2 pt-2">
+                    <p-checkbox inputId="showAllEmployee" [binary]="true" formControlName="showAllEmployee"
+                        (onChange)="getAllEmployeeList($event)">
+                    </p-checkbox>
+                    <label for="showAllEmployee" class="font-medium cursor-pointer">
+                        Show All Employees
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing">
+                    <label class="font-semibold required"> Employee Name </label>
+                    <p-multiSelect #multiSelect appendTo="body"
+                        [options]="isAllEmployeeShowOnCheck                             ? allEmployeeListResData                            : allEmployeeListAgainstManagerResData"
+                        optionLabel="name" optionValue="id" formControlName="employeeId" [filter]="true" filterBy="name"
+                        display="chip" [showClear]="true" placeholder="Select Employee Name">
+                    </p-multiSelect>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasProjectEmpFormError('employeeId')">
+                    Employee is required
+                </span>
+            </div>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="info" [raised]="true" size="small" (onClick)="closeAssignProjectModal()">
+        </p-button>
+
+        <p-button label="Submit" severity="info" [raised]="true" size="small" (onClick)="addProjectToEmployee()">
+        </p-button>
+    </div>
+</p-dialog>

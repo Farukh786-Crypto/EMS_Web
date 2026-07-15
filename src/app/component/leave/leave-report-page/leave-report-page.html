@@ -1,0 +1,287 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">
+                    Leave Report ({{ financialYear }})
+                </h4>
+            </div>
+            <div class="flex align-items-center gap-2">
+                <p-button *ngIf="isHr" label="Add Leave Report" icon="pi pi-plus" severity="success" size="small"
+                    [raised]="true" [disabled]="!isHr" (onClick)="toggleLeaveReportDialog()">
+                </p-button>
+                <p-button *ngIf="isManagement || isHr" icon="pi pi-download" severity="help" size="small"
+                    [raised]="true" pTooltip="Download XLS" tooltipPosition="bottom" (onClick)="exportExcel()"
+                    label="Export">
+                </p-button>
+            </div>
+        </div>
+
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search leave reports..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-select *ngIf="isManagement || isHr" appendTo="body" [options]="departmentOptions"
+                    [(ngModel)]="departmentId" optionLabel="name" optionValue="id" placeholder="Select Department"
+                    [showClear]="true" styleClass="style-dropdown-width" (onChange)="selectedDepartment($event)">
+                </p-select>
+
+                <p-select *ngIf="isManagement || isHr" appendTo="body" [options]="employeeOptions"
+                    [(ngModel)]="managerId" optionLabel="name" optionValue="id" placeholder="Select Manager"
+                    [showClear]="true" styleClass="style-dropdown-width" (onChange)="selectedManager($event)">
+                </p-select>
+
+                <p-button *ngIf="isManagement || isHr" label="Search" icon="pi pi-search" severity="info" size="small"
+                    [raised]="true" (onClick)="searchEmployeeLeavesById(departmentId, managerId)">
+                </p-button>
+
+                <p-button *ngIf="isManagement || isHr" label="Reset" icon="pi pi-refresh" severity="contrast"
+                    size="small" [raised]="true" (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="leaveReports" responsiveLayout="scroll" styleClass="compact-table" [scrollable]="true"
+                scrollHeight="calc(100vh - 320px)" [rows]="100" [paginator]="true"
+                [rowsPerPageOptions]="[100, 200, 300]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [globalFilterFields]="['employeeCode','employeeName','managerName','joiningDate']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th *ngIf="isHr"> Action </th>
+                        <th>EmpCode</th>
+                        <th>Employee</th>
+                        <th>Manager</th>
+                        <th> DOJ <i class="pi pi-sort-alt cursor-pointer" (click)="sortLeaveReport('joiningDate')"> </i>
+                        </th>
+                        <th> Total <i class="pi pi-sort-alt cursor-pointer" (click)="sortLeaveReport('totalLeaves')">
+                            </i> </th>
+                        <th> Balance <i class="pi pi-sort-alt cursor-pointer"
+                                (click)="sortLeaveReport('balanceLeaves')"> </i> </th>
+                        <th> Taken <i class="pi pi-sort-alt cursor-pointer" (click)="sortLeaveReport('takenLeaves')">
+                            </i> </th>
+                        <th> Unpaid </th>
+                        <th> C/F </th>
+                        <th> Encashment </th>
+                        <th *ngIf="isManagement || isHr"> Approved </th>
+                        <th *ngIf="isManagement || isHr"> Pending </th>
+                        <th *ngIf="isManagement || isHr"> Type </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-leaveReport>
+                    <tr>
+                        <td *ngIf="isHr">
+                            <div class="flex align-items-center gap-2">
+                                <p-button *ngIf="leaveReport.employeeType !== 3" icon="pi pi-pencil" severity="warn"
+                                    size="small" [rounded]="true" [text]="true" pTooltip="Edit" tooltipPosition="bottom"
+                                    (onClick)="editLeaveReport(leaveReport)">
+                                </p-button>
+
+                                <p-button *ngIf="leaveReport.employeeType === 1" icon="pi pi-check" severity="success"
+                                    size="small" [rounded]="true" [text]="true" pTooltip="Confirm"
+                                    tooltipPosition="bottom" (onClick)="openConfirmEmployeeModal(leaveReport)">
+                                </p-button>
+
+                                <p-button *ngIf="leaveReport.employeeType === 1" icon="pi pi-times" severity="danger"
+                                    size="small" [rounded]="true" [text]="true" pTooltip="Terminate"
+                                    tooltipPosition="bottom" (onClick)="openTerminateEmployeeModal(leaveReport)">
+                                </p-button>
+                            </div>
+                        </td>
+                        <td>{{ leaveReport.employeeCode }}</td>
+                        <td>{{ leaveReport.employeeName }}</td>
+                        <td>{{ leaveReport.managerName }}</td>
+                        <td>{{ leaveReport.joiningDate | date:'dd-MM-yyyy' }}</td>
+                        <td>
+                            <p-badge value="{{ leaveReport.totalLeaves }}" severity="success" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ leaveReport.balanceLeaves }}" severity="info" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ leaveReport.takenLeaves }}" severity="warn" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ leaveReport.unpaidLeaves }}" severity="danger" />
+                        </td>
+                        <td>
+                            <p-badge value="{{ leaveReport.carryForwardBalance }}" severity="secondary" />
+                        </td>
+
+                        <td>
+                            <p-badge value="{{ leaveReport.leaveEncashmentBalance }}" severity="secondary" />
+                        </td>
+                        <td *ngIf="isManagement || isHr">
+                            <p-badge value="{{ leaveReport.monthlyApprovedLeaves }}" severity="info" />
+                        </td>
+
+                        <td *ngIf="isManagement || isHr">
+                            <p-badge value="{{ leaveReport.monthlyPendingLeaves }}" severity="warn" />
+                        </td>
+
+                        <td *ngIf="isManagement || isHr">
+                            <p-badge value="{{ leaveReport.employeeTypeName }}"
+                                [severity]="getEmployeeTypeBadgeClass(leaveReport)" />
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="14">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No leave reports found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Leave Report -->
+<p-dialog header="Leave Report" [(visible)]="isAddLeaveReportWindow" [modal]="true" [draggable]="false"
+    [resizable]="false" [breakpoints]="{ '960px': '90vw' }" [style]="{ width: '50vw' }" styleClass="p-fluid">
+
+    <form [formGroup]="addLeaveReportForm">
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="employeeId" class="required">Employee</label>
+                    <p-select appendTo="body" [options]="activeEmployees" formControlName="employeeId" optionLabel="name"
+                        optionValue="id" placeholder="Select Employee" [showClear]="true" class="w-full"
+                        name="employeeId">
+                    </p-select>
+
+                    <small class="error text-xs text-red-500 block mt-1"
+                        *ngIf="formControls['employeeId'].touched && formControls['employeeId'].invalid">
+                        Employee is required.
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="carryForwardBalance" class="required"> CF Balance </label>
+                    <input id="carryForwardBalance" type="number" formControlName="carryForwardBalance"
+                        placeholder="Enter CF Balance" class="form-field-input" />
+                    <small class="error text-xs text-red-500 block mt-1" *ngIf="formControls['carryForwardBalance'].touched &&
+                               formControls['carryForwardBalance'].invalid">
+                        CF Balance is required.
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="leaveEncashmentBalance" class="required"> Leave Encashment </label>
+
+                    <input id="leaveEncashmentBalance" type="number" formControlName="leaveEncashmentBalance"
+                        placeholder="Enter Leave Encashment" class="form-field-input" />
+                    <small class="error text-xs text-red-500 block mt-1" *ngIf="formControls['leaveEncashmentBalance'].touched &&
+                               formControls['leaveEncashmentBalance'].invalid">
+                        Leave Encashment is required.
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="totalLeaves" class="required"> Total Leaves </label>
+
+                    <input id="totalLeaves" type="number" formControlName="totalLeaves" placeholder="Enter Total Leaves"
+                        class="form-field-input" />
+                    <small class="error text-xs text-red-500 block mt-1" *ngIf="formControls['totalLeaves'].touched &&
+                               formControls['totalLeaves'].invalid">
+                        Total Leaves is required.
+                    </small>
+                </div>
+            </div>
+
+
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="takenLeaves" class="required"> Taken Leaves </label>
+
+                    <input id="takenLeaves" type="number" formControlName="takenLeaves" placeholder="Enter Taken Leaves"
+                        class="form-field-input" />
+                    <small class="error text-xs text-red-500 block mt-1" *ngIf="formControls['takenLeaves'].touched &&
+                               formControls['takenLeaves'].invalid">
+                        Taken Leaves is required.
+                    </small>
+                </div>
+            </div>
+
+
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="unpaidLeaves" class="required"> Unpaid Leaves </label>
+
+                    <input id="unpaidLeaves" type="number" formControlName="unpaidLeaves"
+                        placeholder="Enter Unpaid Leaves" class="form-field-input" />
+                    <small class="error text-xs text-red-500 block mt-1" *ngIf="formControls['unpaidLeaves'].touched &&
+                               formControls['unpaidLeaves'].invalid">
+                        Unpaid Leaves is required.
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="balanceLeaves"> Balance Leaves </label>
+                    <input id="balanceLeaves" type="number" formControlName="balanceLeaves" readonly
+                        class="form-field-input" />
+                </div>
+            </div>
+
+        </div>
+
+        <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="toggleLeaveReportDialog()">
+            </p-button>
+            <p-button label="Save" icon="pi pi-check" severity="success" (onClick)="addLeaveReport()">
+            </p-button>
+        </div>
+
+    </form>
+</p-dialog>
+
+<!-- Confirm / Terminate Employee -->
+<p-dialog [(visible)]="isEmployeeConfirm" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '28rem' }" [header]="isConfirm ? 'Confirm Employee' : 'Terminate Employee'">
+
+    <div class="text-center py-3">
+        <i class="pi" [ngClass]="isConfirm ? 'pi-check-circle text-green-500' : 'pi-times-circle text-red-500'"
+            style="font-size: 3rem;">
+        </i>
+
+        <p class="mt-4 text-lg">
+            Are you sure you want to
+            <strong>{{ isConfirm ? 'Confirm' : 'Terminate' }}</strong>
+            this employee?
+        </p>
+    </div>
+
+    <div class="flex justify-content-center gap-2 mt-4">
+        <p-button label="Close" severity="secondary" (onClick)="cancelEmployeeDialog()">
+        </p-button>
+
+        <p-button [label]="isConfirm ? 'Confirm' : 'Terminate'" [severity]="isConfirm ? 'success' : 'danger'"
+            [icon]="isConfirm ? 'pi pi-check' : 'pi pi-times'" (onClick)="confirmEmployee()">
+        </p-button>
+    </div>
+
+</p-dialog>

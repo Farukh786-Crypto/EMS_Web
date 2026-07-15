@@ -1,0 +1,373 @@
+<section class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <!-- Header -->
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Timesheet</h4>
+            </div>
+
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-button icon="pi pi-download" severity="help" size="small" [raised]="true" pTooltip="Download XLS"
+                    tooltipPosition="bottom" (onClick)="selectColums()" label="Export"
+                    [disabled]="filteredTimesheets.length === 0">
+                </p-button>
+
+                <p-button *ngIf="isEmployee" label="Add Time Log" icon="pi pi-plus" severity="success" size="small"
+                    [raised]="true" (onClick)="addTimeLogDialog()">
+                </p-button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search timesheet details..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <div class="flex align-items-center gap-2 flex-wrap">
+
+                <p-select appendTo="body" [options]="viewOptions" [(ngModel)]="selectedView" optionLabel="label"
+                    optionValue="value" placeholder="Select View" styleClass="style-dropdown-width w-9rem date-small"
+                    (onChange)="onViewChange()" size="small">
+                </p-select>
+
+                <p-multiSelect *ngIf="!isEmployee" appendTo="body" [options]="employeeOptions"
+                    [(ngModel)]="selectedEmployees" optionLabel="name" optionValue="id" placeholder="Select Employee"
+                    display="chip" [showClear]="true" styleClass="style-dropdown-width" size="small">
+                </p-multiSelect>
+
+                <p-button icon="pi pi-angle-double-left" severity="success" size="small" [raised]="true" (onClick)="selectedView === 'day'
+                        ? goToPreviousDay()
+                        : selectedView === 'week'
+                        ? goToPreviousWeek()
+                        : goToPreviousMonth()">
+                </p-button>
+
+                <div class="flex align-items-center px-2 font-medium">
+                    <ng-container *ngIf="selectedView === 'day'">
+                        {{ currentDate | date: 'dd-MM-yyyy' }}
+                    </ng-container>
+
+                    <ng-container *ngIf="selectedView === 'week'">
+                        {{ getWeekStartAndEndDates(currentDate).startDate | date: 'dd-MM-yyyy' }}
+                        to
+                        {{ getWeekStartAndEndDates(currentDate).endDate | date: 'dd-MM-yyyy' }}
+                    </ng-container>
+
+                    <ng-container *ngIf="selectedView === 'month'">
+                        {{ currentDate | date: 'MMMM yyyy' }}
+                    </ng-container>
+                </div>
+
+                <p-button icon="pi pi-angle-double-right" severity="success" size="small" [raised]="true"
+                    [disabled]="isDisabled(currentDate, selectedView)" (onClick)="selectedView === 'day'
+                        ? goToNextDay()
+                        : selectedView === 'week'
+                        ? goToNextWeek()
+                        : goToNextMonth()">
+                </p-button>
+
+                <p-button *ngIf="!isEmployee" label="Search" icon="pi pi-search" severity="info" size="small"
+                    [raised]="true" (onClick)="filterTimesheets()">
+                </p-button>
+
+                <p-button *ngIf="!isEmployee" label="Reset" icon="pi pi-refresh" severity="contrast" size="small"
+                    [raised]="true" (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="filteredTimesheets" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [rows]="100" [paginator]="true"
+                [rowsPerPageOptions]="[100, 200, 300]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [globalFilterFields]="[
+                    'employeeCode',
+                    'employeeName',
+                    'projectName',
+                    'managerName',
+                    'taskCategoryName',
+                    'taskDescription'
+                ]">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th *ngIf="!isEmployee">Code</th>
+                        <th *ngIf="!isEmployee">Name</th>
+                        <th>Project</th>
+                        <th>Manager</th>
+                        <th style="min-width: 90px !important;">Date</th>
+                        <th>Hours</th>
+                        <th>Category</th>
+                        <th>AI Assi.</th>
+                        <th>Task Description</th>
+                        <th>Work Place</th>
+                        <th>Remark</th>
+                        <th>Billable</th>
+                        <th>Action </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-timesheet let-i="rowIndex">
+                    <tr>
+                        <td *ngIf="!isEmployee && shouldRenderCell(i)" [attr.rowspan]="getRowSpan(timesheet, i)">
+                            {{ timesheet.employeeCode }}
+                        </td>
+
+                        <td *ngIf="!isEmployee && shouldRenderCell(i)" [attr.rowspan]="getRowSpan(timesheet, i)">
+                            {{ timesheet.employeeName }}
+                        </td>
+
+                        <td *ngIf="shouldRenderCell(i)" [attr.rowspan]="getRowSpan(timesheet, i)">
+                            {{ timesheet.projectName }}
+                        </td>
+
+                        <td *ngIf="shouldRenderCell(i)" [attr.rowspan]="getRowSpan(timesheet, i)">
+                            {{ timesheet.managerName }}
+                        </td>
+
+                        <td *ngIf="shouldRenderCell(i)" [attr.rowspan]="getRowSpan(timesheet, i)">
+                            {{ timesheet.date | date:'dd-MM-yyyy' }}
+                        </td>
+
+                        <td> {{ timesheet.totalHours.split(':').slice(0, 2).join(':') }} </td>
+                        <td> {{ timesheet.taskCategoryName }} </td>
+                        <td> {{ timesheet.aiContributionName }} </td>
+                        <td>
+                            <span class="reason-text" (click)="reasonPopover.toggle($event)"
+                                [innerHTML]="timesheet.taskDescription">
+                            </span>
+                            <p-popover #reasonPopover>
+                                <div
+                                    style="max-width: 600px; white-space: normal; word-break: break-word;font-size: 14px;
+                                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+                                    <span [innerHTML]="timesheet.taskDescription"></span>
+                                </div>
+                            </p-popover>
+                        </td>
+                        <td>{{ timesheet.workPlaceName }}</td>
+                        <td>{{ timesheet.remark }}</td>
+                        <td>
+                            <p-checkbox [binary]="true" [ngModel]="timesheet.billable === 1" disabled>
+                            </p-checkbox>
+                        </td>
+                        <td>
+                            <div class="flex justify-content-center gap-2">
+
+                                <p-button *ngIf="isManager" icon="pi pi-comment" severity="info" [text]="true"
+                                    [rounded]="true" size="small" pTooltip="Add Remark" tooltipPosition="bottom"
+                                    (onClick)="openRemarkModal(timesheet)">
+                                </p-button>
+
+                                <p-button *ngIf="timesheet.status == 1 && isEmployee" icon="pi pi-pencil"
+                                    severity="warn" [text]="true" [rounded]="true" size="small"
+                                    pTooltip="Edit Timesheet" tooltipPosition="bottom"
+                                    (onClick)="editTimeLogDialog(timesheet)">
+                                </p-button>
+
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td [attr.colspan]="13">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No timesheet records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</section>
+
+<p-dialog [(visible)]="isAddTimeSheetWindow" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '900px' }" [header]="addTimesheetForm.value.timesheetId ? 'Update Timesheet' : 'Add Timesheet'"
+    (onHide)="cancelTimesheetDialog()">
+
+    <form [formGroup]="addTimesheetForm" autocomplete="off">
+        <div class="grid style-fluid-form-grid p-fluid">
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> Project Name </label>
+                    <p-select appendTo="body" [options]="projectOptions" formControlName="projectId"
+                        optionLabel="projectName" optionValue="projectId" [filter]="true" [showClear]="true"
+                        placeholder="Select Project" (onChange)="onProjectNameChange($event.value)">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasTimesheetValidationErrors('projectId')">
+                    Project Name is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> Manager Name </label>
+                    <p-select appendTo="body" [options]="managerOptions" formControlName="managerId"
+                        optionLabel="managerName" optionValue="managerId" [filter]="true" [showClear]="true"
+                        placeholder="Select Manager">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasTimesheetValidationErrors('managerId')">
+                    Manager Name is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> Task Category </label>
+                    <p-select appendTo="body" [options]="taskCategoryOptions" formControlName="taskCategoryId"
+                        optionLabel="name" optionValue="id" [filter]="true" [showClear]="true"
+                        placeholder="Select Task Category">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1"
+                    *ngIf="hasTimesheetValidationErrors('taskCategoryId')">
+                    Task Category is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> Date </label>
+                    <p-datepicker appendTo="body" formControlName="date" [showIcon]="true" iconDisplay="input"
+                        placeholder="Select Date" dateFormat="dd-mm-yy" [minDate]="minDate" [maxDate]="maxDate"
+                        [showButtonBar]="true" (onSelect)="checkLeave($event)">
+                    </p-datepicker>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasTimesheetValidationErrors('date')">
+                    Date is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Total Hours </label>
+                    <input class="form-field-input" appTimeMask formControlName="totalHours" placeholder="HH:mm" />
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasTimesheetValidationErrors('totalHours')">
+                    Total Hours is required.
+                </span>
+            </div>
+
+            <!-- AI Assistance -->
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> AI Assistance </label>
+                    <p-select appendTo="body" [options]="aiContributionOption" formControlName="aiContributionId"
+                        optionLabel="aiContributionName" optionValue="aiContributionId" [showClear]="true"
+                        placeholder="Select AI Assistance">
+                    </p-select>
+                </div>
+
+                <span class="error text-xs text-red-500 block mt-1"
+                    *ngIf="hasTimesheetValidationErrors('aiContributionId')">
+                    AI Assistance is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-4">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold required"> Work Place </label>
+                    <p-select appendTo="body" [options]="workPlaceOptions" formControlName="workPlaceId"
+                        optionLabel="text" optionValue="workPlaceId" [showClear]="true" placeholder="Select Work Place">
+                    </p-select>
+                </div>
+                <span class="error text-xs text-red-500 block mt-1" *ngIf="hasTimesheetValidationErrors('workPlaceId')">
+                    Work Place is required.
+                </span>
+            </div>
+            <div class="col-12 md:col-2">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold"> Billable </label>
+                    <p-checkbox class="pt-2" formControlName="billable" [binary]="true" readonly [disabled]="true">
+                    </p-checkbox>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-3">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold"> Copy Last Description </label>
+                    <p-checkbox class="pt-2" [binary]="true" formControlName="copyLastDescChecked"
+                        (onChange)="getLastDescription($event)">
+                    </p-checkbox>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold"> Task Description </label>
+                    <p-editor formControlName="taskDescription" [style]="{ height: '220px' }">
+                        <ng-template pTemplate="header">
+                            <span class="ql-formats">
+                                <select class="ql-size"></select>
+                                <select class="ql-font"></select>
+                                <button type="button" class="ql-bold"></button>
+                                <button type="button" class="ql-italic"></button>
+                                <button type="button" class="ql-underline"></button>
+                                <button type="button" class="ql-list" value="ordered"> </button>
+                                <button type="button" class="ql-list" value="bullet"> </button>
+                            </span>
+                        </ng-template>
+                    </p-editor>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="secondary" size="small" (onClick)="cancelTimesheetDialog()">
+        </p-button>
+        <p-button severity="info" size="small" [disabled]="addTimesheetForm.invalid || isDisable"
+            [label]="addTimesheetForm.value.timesheetId ? 'Update' : 'Save'" (onClick)="addTimesheet()">
+        </p-button>
+    </div>
+</p-dialog>
+
+<p-dialog [(visible)]="isRemarkModalVisible" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '500px' }" header="Add Remark">
+
+    <form [formGroup]="addTimesheetRemarkForm" autocomplete="off">
+        <div class="p-fluid">
+            <div col="12">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold"> Remark </label>
+                    <textarea rows="5" [(ngModel)]="timesheet.remark" class="form-field-input" formControlName="remark"
+                        placeholder="Enter Remark">
+            </textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="secondary" size="small" (onClick)="closeRemarkModal()">
+        </p-button>
+        <p-button label="Add" severity="danger" size="small" (onClick)="submitRemark(timesheet)">
+        </p-button>
+    </div>
+</p-dialog>
+
+<p-dialog [(visible)]="displayColumnPopup" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '450px' }" header="Column Selection For Export">
+    <div class="grid">
+        <div class="col-12" *ngFor="let col of allColumns">
+            <div class="flex align-items-center gap-2">
+                <p-checkbox [(ngModel)]="selectedColumns" [value]="col"> </p-checkbox>
+                <label> {{ columnMap[col] || col }} </label>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="secondary" size="small" (onClick)="displayColumnPopup = false">
+        </p-button>
+        <p-button label="Export" severity="success" size="small" [disabled]="!filteredTimesheets.length"
+            (onClick)="exportExcel()">
+        </p-button>
+    </div>
+</p-dialog>

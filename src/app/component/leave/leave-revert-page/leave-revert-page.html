@@ -1,0 +1,180 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between">
+            <div class="title-block">
+                <h4 class="m-0">Revert Leaves</h4>
+            </div>
+        </div>
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search leave records..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-select appendTo="body" [options]="employeeOptions" optionLabel="name" optionValue="id"
+                    [(ngModel)]="employeeId" [filter]="true" [showClear]="true" placeholder="Select Employee"
+                    styleClass="style-dropdown-width">
+                </p-select>
+                <p-button label="Search" icon="pi pi-search" severity="info" size="small" [raised]="true"
+                    (onClick)="searchApprovedLeaves()">
+                </p-button>
+
+                <p-button label="Reset" icon="pi pi-refresh" severity="contrast" size="small" [raised]="true"
+                    (onClick)="resetFilters()">
+                </p-button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="employeeLeaves" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)"
+                [globalFilterFields]="['employeeCode','employeeName','managerName','leaveTypeName','leaveStartDate','leaveEndDate','totalDays']">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Manager</th>
+                        <th>Leave Type</th>
+                        <th>Apply Date</th>
+                        <th>From Date</th>
+                        <th>To Date</th>
+                        <th>Total Days</th>
+                        <th style="text-align:center"> Action </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-leave>
+                    <tr>
+                        <td>{{ leave.employeeCode }}</td>
+                        <td>{{ leave.employeeName }}</td>
+                        <td>{{ leave.managerName }}</td>
+                        <td>
+                            <span class="badge rounded-pill" [ngClass]="getLeaveTypeBadgeClass(leave)">
+                                {{ leave.leaveTypeName }}
+                            </span>
+                        </td>
+                        <td> {{ leave.applyDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ leave.leaveStartDate | date:'dd-MM-yyyy' }} </td>
+                        <td> {{ leave.leaveEndDate | date:'dd-MM-yyyy' }} </td>
+                        <td>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                                {{ leave.totalDays }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <p-button label="Revoke" severity="danger" size="small" icon="pi pi-ban"
+                                (onClick)="openRevokeModal(leave)">
+                            </p-button>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="9">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-inbox text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No approved leave records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-dialog header="Revoke Approved Leave" [(visible)]="isRevokeModalVisible" [modal]="true" [style]="{ width: '65vw' }"
+    [draggable]="false" [resizable]="true" (onHide)="closeRevokeModal()">
+    <!-- ================= SECTION 1 : LEAVE DETAILS ================= -->
+    <div class="section-box">
+        <span class="section-title">Leave Record Details</span>
+        <div class="grid-3">
+            <div>
+                <label class="label">Employee Code</label>
+                <span class="value">{{ selectedLeave.employeeCode}}</span>
+            </div>
+            <div>
+                <label class="label">Employee</label>
+                <span class="value">{{ selectedLeave.employeeName}}</span>
+            </div>
+            <div>
+                <label class="label">Leave Type</label>
+                <span class="value">{{selectedLeave.leaveTypeName }}</span>
+            </div>
+            <div>
+                <label class="label">Apply On</label>
+                <span class="value">{{ selectedLeave.applyDate | date:'dd-MM-yyyy' }}</span>
+            </div>
+            <div>
+                <label class="label">Total Days / Working Days</label>
+                <span class="value">{{ selectedLeave.totalDays}} / {{ selectedLeave.workingDays}}</span>
+            </div>
+            <div>
+                <label class="label">Duration</label>
+                <span class="value">
+                    {{ selectedLeave.leaveStartDate | date:'dd-MM-yyyy' }} to
+                    {{ selectedLeave.leaveEndDate | date:'dd-MM-yyyy' }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SECTION 2 : CURRENT BALANCE ================= -->
+
+    <div class="section-box" style="background-color: #fef2f2;">
+            <span class="section-title">Current Leave Balance</span>
+            <div class="grid-3">
+                <div>
+                    <label class="label">Total Leaves</label>
+                        <span class="value">{{ currentLeaveReport?.totalLeaves }}</span>
+                    </div>
+                <div>
+                    <label class="label">Taken</label>
+                    <span class="value">{{ currentLeaveReport?.takenLeaves }}</span>
+                </div>
+                <div>
+                    <label class="label">Remaining</label>
+                    <span class="value">{{ currentLeaveReport?.balanceLeaves }}</span>
+                </div>
+            </div>
+        </div>
+
+    <!-- ================= SECTION 3 : AFTER REVOKE PREVIEW ================= -->
+
+    <div class="section-box" style="background-color: #f0fdf4; border-color: #bbf7d0;">
+            <span class="section-title">Leave Balance After Revoke (Preview)</span>
+            <div class="grid-3">
+                <div>
+                    <label class="label">Total Leaves</label>
+                    <span class="value" id="m-revType">{{ afterRevokeLeaveReport?.totalLeaves }}</span>
+                </div>
+                <div>
+                    <label class="label">Revised Taken</label>
+                    <span class="value" id="m-revTaken">{{ afterRevokeLeaveReport?.takenLeaves }}</span>
+                </div>
+                <div>
+                    <label class="label">Revised Remaining</label>
+                    <span class="value highlight-green">{{ afterRevokeLeaveReport?.balanceLeaves }}</span>
+                </div>
+            </div>
+    </div>
+    <!-- ================= FOOTER ================= -->
+   
+     <div class="flex justify-content-center gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" (onClick)="closeRevokeModal()">
+            </p-button>
+            <p-button label="Submit" icon="pi pi-check" severity="danger" (onClick)="approveRevoke()">
+            </p-button>
+        </div>
+
+        <!-- <div class="d-flex justify-content-end gap-2">
+            <button pButton class="p-button-secondary" label="Cancel" (click)="closeRevokeModal()"></button>
+            <button pButton pRipple label="Submit" class="p-button-danger" (click)="approveRevoke()"></button>
+        </div> -->
+    
+</p-dialog>

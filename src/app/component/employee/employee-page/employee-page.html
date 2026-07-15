@@ -1,0 +1,465 @@
+<div class="workspace-view-container">
+    <div class="workspace-elevated-card">
+        <div class="workspace-action-header flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="title-block">
+                <h4 class="m-0">Employees</h4>
+            </div>
+
+            <div class="flex align-items-center gap-2 flex-wrap">
+                <p-button [disabled]="!allEmployeeData || allEmployeeData.length === 0"
+                    (click)="openUpdateEmployeeDialog()" label="Update Employee" [raised]="true" icon="pi pi-user-edit"
+                    severity="warn" size="small">
+                </p-button>
+
+                <p-button (click)="addEmployeeDialog()" label="Add Employee" [raised]="true" icon="pi pi-plus"
+                    severity="success" size="small">
+                </p-button>
+            </div>
+        </div>
+
+        <div
+            class="workspace-utility-control-bar flex align-items-center justify-content-between mt-3 mb-3 flex-wrap gap-2">
+            <p-iconField iconPosition="left" class="global-search-wrapper style-search-width">
+                <i class="pi pi-search search-icon"></i>
+                <input type="text" class="search-input w-full" placeholder="Search employees..."
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconField>
+
+            <p-button [disabled]="!allEmployeeData || allEmployeeData.length === 0" (click)="exportExcel()"
+                label="Export" [raised]="true" icon="pi pi-download" severity="help" size="small">
+            </p-button>
+        </div>
+
+        <div class="workspace-table-scroll-frame">
+            <p-table #dt [value]="allEmployeeData" responsiveLayout="scroll" styleClass="compact-table"
+                [scrollable]="true" scrollHeight="calc(100vh - 320px)" [paginator]="true" [rows]="100"
+                [rowsPerPageOptions]="[100, 200, 300]" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [globalFilterFields]="['firstName','lastName','email','employeeCode','employeeStatus','departmentName','designationName']">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="text-align: center;">Action</th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status
+                            <!-- <p-columnFilter type="text" field="employeeStatus" display="menu"> </p-columnFilter> -->
+                        </th>
+                        <th style="width: 100px;">DOJ</th>
+                        <th>DOL</th>
+                        <th> Department
+                            <!-- <p-columnFilter type="text" field="departmentName" display="menu"> </p-columnFilter> -->
+                        </th>
+                        <th> Designation
+                            <!-- <p-columnkFilter type="text" field="designationName" display="menu"> </p-columnFilter> -->
+                        </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-employee>
+                    <tr>
+                        <td>
+                            <div class="flex align-items-center justify-content-center">
+                                <p-button icon="pi pi-pencil" severity="warn" [text]="true" [rounded]="true"
+                                    styleClass="table-action-btn small" pTooltip="Edit Employee"
+                                    tooltipPosition="bottom" (onClick)="editEmployee(employee)">
+                                </p-button>
+                            </div>
+                        </td>
+                        <td>{{ employee.employeeCode }}</td>
+                        <td> {{ employee.firstName }} {{ employee.lastName }} </td>
+                        <td>{{ employee.email }}</td>
+                        <td>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                                {{ employee.employeeStatus }}
+                            </span>
+                        </td>
+                        <td style="width: 100px;"> {{ employee.dateOfJoining | date:'dd-MM-yyyy' }} </td>
+                        <td>
+                            <ng-container *ngIf="employee.dateOfLeaving; else noLeavingDate">
+                                {{ employee.dateOfLeaving | date:'dd-MM-yyyy' }}
+                            </ng-container>
+                            <ng-template #noLeavingDate>
+                                <span class="badge rounded-pill text-bg-warning">
+                                    --
+                                </span>
+                            </ng-template>
+                        </td>
+                        <td>{{ employee.departmentName }}</td>
+                        <td>{{ employee.designationName }}</td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="16">
+                            <div class="workspace-empty-state text-center p-5">
+                                <i class="pi pi-users text-4xl text-500"></i>
+                                <p class="mt-2 text-600">
+                                    No employee records found
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Update Employee Dialog -->
+<p-dialog header="Update Employee Details" [(visible)]="isUpdateEmployeeWindow" [modal]="true"
+    [style]="{ width: '40rem' }" [breakpoints]="{ '960px': '90vw' }" styleClass="p-fluid" [resizable]="false"
+    [draggable]="false">
+
+    <form [formGroup]="updateEmployeeFormGroup">
+        <div class="grid style-fluid-form-grid p-fluid">
+            <div class="col-12">
+                <label class="font-semibold mb-2 block required"> Employee </label>
+                <p-select appendTo="body" [options]="updateEmployeeOptions" optionLabel="name" optionValue="id"
+                    formControlName="employeeId" placeholder="Select Employee" [showClear]="true" [filter]="true"
+                    filterBy="name" class="w-full" (onChange)="onUpdateEmployeeSelect($event.value)">
+                </p-select>
+
+                <small class="p-error" *ngIf="isUpdateFormInvalid('employeeId')">
+                    Employee is required.
+                </small>
+            </div>
+
+            <ng-container *ngIf="selectedUpdateEmployee">
+                <div class="col-12 md:col-6">
+                    <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                        <label class="font-semibold mb-2 block"> Current Username </label>
+                        <input formControlName="currentName" readonly class="form-field-input" />
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                        <label class="font-semibold mb-2 block"> Current Email </label>
+                        <input formControlName="currentEmail" readonly class="form-field-input" />
+                    </div>
+                </div>
+                <div class="col-12 md:col-6">
+                    <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                        <label class="font-semibold mb-2 block required"> New Username </label>
+                        <input formControlName="newName" placeholder="Enter New Username" class="form-field-input" />
+                        <small class="field-validation-error" *ngIf="isUpdateFormInvalid('newName')">
+                            <span *ngIf="updateFormControls['newName'].errors?.['required']">
+                                New Username is required.
+                            </span>
+
+                            <span *ngIf="updateFormControls['newName'].errors?.['minlength']">
+                                Minimum 2 characters required.
+                            </span>
+
+                            <span *ngIf="updateFormControls['newName'].errors?.['pattern']">
+                                Username should not contain spaces.
+                            </span>
+                        </small>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                        <label class="font-semibold mb-2 block required"> New Email </label>
+                        <input formControlName="newEmail" placeholder="Enter New Email" class="form-field-input" />
+                        <small class="field-validation-error" *ngIf="isUpdateFormInvalid('newEmail')">
+                            <span *ngIf="updateFormControls['newEmail'].errors?.['required']">
+                                New Email is required.
+                            </span>
+                            <span *ngIf="updateFormControls['newEmail'].errors?.['email']">
+                                Invalid email format.
+                            </span>
+                            <span *ngIf="updateFormControls['newEmail'].errors?.['pattern']">
+                                Email format does not match.
+                            </span>
+                        </small>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+
+        <div class="flex justify-content-end gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="cancelUpdateEmployeeDialog()">
+            </p-button>
+            <p-button label="Update" icon="pi pi-check" severity="success" (onClick)="submitEmployeeNameEmailUpdate()">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog [(visible)]="isAddEmployeeWindow" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '900px' }" [header]="isToggleHeadings ? 'Edit Employee Details' : 'Add New Employee'"
+    (onHide)="cancelEmployeeDialog()">
+    <form [formGroup]="addEmployeeFormGroup" autocomplete="off">
+        <div class="grid style-fluid-form-grid p-fluid">
+            <!-- First Name -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="firstName" class="font-semibold required"> First Name </label>
+                    <input class="form-field-input" id="firstName" type="text" formControlName="firstName"
+                        placeholder="Enter First Name" />
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('firstName')">
+                        First Name is required.
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="lastName" class="font-semibold required"> Last Name </label>
+                    <input class="form-field-input" id="lastName" type="text" formControlName="lastName"
+                        placeholder="Enter Last Name" />
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('lastName')">
+                        Last Name is required.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="email" class="font-semibold required"> Email </label>
+                    <input class="form-field-input" id="email" type="text" formControlName="email"
+                        placeholder="Enter Email" />
+
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('email')">
+                        <span *ngIf="formControls['email'].errors?.['required']">
+                            Email is required.
+                        </span>
+                        <span *ngIf="formControls['email'].errors?.['email']">
+                            Invalid email format.
+                        </span>
+                        <span *ngIf="formControls['email'].errors?.['pattern']">
+                            Email format does not match.
+                        </span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="employeeCode" class="font-semibold required"> Employee Code </label>
+                    <input class="form-field-input" id="employeeCode" type="text" formControlName="employeeCode"
+                        placeholder="Enter Employee Code" />
+
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('employeeCode')">
+                        Employee Code is required.
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="dateOfJoining" class="font-semibold required"> Date Of Joining </label>
+                    <p-datepicker appendTo="body" inputId="dateOfJoining" formControlName="dateOfJoining"
+                        [showIcon]="true" iconDisplay="input" placeholder="Select Date Of Joining" dateFormat="dd-mm-yy"
+                        [maxDate]="maxStartDate" [showButtonBar]="true" size="small">
+                    </p-datepicker>
+
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('dateOfJoining')">
+                        Date Of Joining is required.
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="dateOfLeaving" class="font-semibold"> Date Of Leaving </label>
+                    <p-datepicker appendTo="body" inputId="dateOfLeaving" formControlName="dateOfLeaving"
+                        [showIcon]="true" iconDisplay="input" placeholder="Select Date Of Leaving" dateFormat="dd-mm-yy"
+                        [showButtonBar]="true" size="small">
+                    </p-datepicker>
+                    <span class="field-validation-error" *ngIf="isLeaveDate">
+                        Date of leaving should be greater than date of joining.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Date Of Birth -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="dateOfBirth" class="font-semibold required"> Date Of Birth </label>
+                    <p-datepicker appendTo="body" inputId="dateOfBirth" formControlName="dateOfBirth" [showIcon]="true"
+                        iconDisplay="input" placeholder="Select Date Of Birth" dateFormat="dd-mm-yy"
+                        [showButtonBar]="true" size="small">
+                    </p-datepicker>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('dateOfBirth')">
+                        Date Of Birth is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="phoneNumber" class="font-semibold"> Phone Number </label>
+                    <input class="form-field-input" id="phoneNumber" type="text" maxlength="10"
+                        formControlName="phoneNumber" placeholder="Enter Phone Number" />
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('phoneNumber')">
+                        Phone Number should contain digits only.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Department -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Department </label>
+                    <p-select appendTo="body" [options]="departmentOptions" formControlName="departmentId"
+                        optionLabel="name" optionValue="id" [filter]="true" filterBy="name" [showClear]="true"
+                        placeholder="Select Department" size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('departmentId')">
+                        Department is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Employment Type -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Employment Type </label>
+                    <p-select appendTo="body" [options]="employmentTypeOptions" formControlName="employmentTypes"
+                        optionLabel="name" optionValue="value" [showClear]="true" placeholder="Select Employment Type"
+                        size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('employmentTypes')">
+                        Employment Type is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Employee Status -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Employee Working Status </label>
+                    <p-select appendTo="body" [options]="statusOptions" formControlName="employeeStatusId"
+                        optionLabel="name" optionValue="id" [showClear]="true" placeholder="Select Employee Status"
+                        size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('employeeStatusId')">
+                        Employee Working Status is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Role -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Role </label>
+                    <p-select appendTo="body" [options]="roleOptions" formControlName="roleId" optionLabel="name"
+                        optionValue="id" [showClear]="true" placeholder="Select Role" size="small"
+                        (onChange)="onSelectTRoleype($event.value)">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('roleId')">
+                        Role is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Manager -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold"> Manager
+                        <span style="color:red" *ngIf="formControls['roleId'].value !== 1">*</span>
+                    </label>
+                    <p-select appendTo="body" [options]="managerOptions" formControlName="managerId" optionLabel="name"
+                        optionValue="id" [showClear]="true" placeholder="Select Manager" size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="(formControls['managerId'].touched)
+                    && formControls['managerId'].invalid
+                    && formControls['roleId'].value !== 1">
+                        Manager is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- HR -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> HR </label>
+                    <p-select appendTo="body" [options]="hrOptions" formControlName="hrId" optionLabel="name"
+                        optionValue="id" [showClear]="true" placeholder="Select HR" size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('hrId')">
+                        HR is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Location -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Location </label>
+                    <p-select appendTo="body" [options]="locationOptions" formControlName="locationId"
+                        optionLabel="name" optionValue="id" [showClear]="true" placeholder="Select Location"
+                        size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('locationId')">
+                        Location is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label class="font-semibold required"> Designation </label>
+                    <p-select appendTo="body" [options]="designationOptions" formControlName="designationId"
+                        optionLabel="name" optionValue="id" [showClear]="true" placeholder="Select Designation"
+                        size="small">
+                    </p-select>
+                    <span class="field-validation-error" *ngIf="isEmployeeFormInvalid('designationId')">
+                        Designation is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Working Day -->
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="workingDay" class="font-semibold required"> Working Day </label>
+                    <input class="form-field-input" id="workingDay" type="number" min="0" formControlName="workingDay"
+                        placeholder="Enter Working Day" />
+                    <span class="field-validation-error" *ngIf="formControls['workingDay'].touched
+                    && formControls['workingDay'].invalid">
+                        Working Day is required.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="address" class="font-semibold"> Address </label>
+                    <textarea rows="2" class="form-field-input" id="address" formControlName="address"
+                        placeholder="Enter Address">
+                    </textarea>
+                </div>
+            </div>
+
+            <!-- Skill Set -->
+            <div class="col-12">
+                <div class="flex flex-column gap-2 small-input-spacing form-field-block">
+                    <label for="skillSet" class="font-semibold"> Skill Set </label>
+                    <textarea rows="3" class="form-field-input" id="skillSet" formControlName="skillSet"
+                        placeholder="Enter Skill Set">
+                    </textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Footer -->
+
+    <div class="dialog-footer-action-deck">
+        <p-button label="Cancel" severity="contrast" [raised]="true" size="small" (onClick)="cancelEmployeeDialog()">
+        </p-button>
+        <p-button severity="success" [raised]="true" size="small" [disabled]="addEmployeeFormGroup.invalid"
+            [label]="isToggleHeadings ? 'Update' : 'Save'" (onClick)="addEmployee()">
+        </p-button>
+    </div>
+</p-dialog>
